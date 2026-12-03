@@ -23,10 +23,12 @@ That's it. The game also works before step 2; it just saves on the device only.
 
 | Path | What it is |
 |---|---|
-| `index.html` | The whole game (built from the single-file version + `src/cloud.js`) |
+| `game/` | Game source (`js/`, `shell.html`), balance simulator and tests. See `CLAUDE.md` for the build/test/ship loop |
+| `index.html` | The whole game, built by `python3 build-app.py` from `game/` + `src/cloud.js` |
 | `api/save.js`, `api/load.js` | Two tiny functions that write/read a save in Blob |
 | `sw.js`, `manifest.webmanifest`, `*.png` | Install-to-home-screen and offline play |
-| `build-app.py` | Rebuilds `index.html` from a new `ShellShock.html` |
+| `api/health.js` | `GET /api/health` → `{"ok":true,"blob":"connected"}` when the site and storage work |
+| `build-app.py` | Rebuilds `index.html` from `game/` |
 
 ## Mobile
 

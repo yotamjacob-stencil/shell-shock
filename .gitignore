@@ -1,2 +1,5 @@
 node_modules
 .vercel
+game/ShellShock.html
+shots
+__pycache__

@@ -1,0 +1,5 @@
+# sources, tools and tests stay in the repo but are not deployed
+game
+src
+*.py
+CLAUDE.md

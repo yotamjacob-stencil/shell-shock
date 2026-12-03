@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),path=require('path');const root=path.join(__dirname,'..');
+let code=['js/1-core.js','js/2-econ.js','sim/engine.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+code=code.replace("function gainDust(x) {","var SRC={},CUR='?';function gainDust(x) { SRC[CUR]=(SRC[CUR]||0)+x;");
+code=code.replace("function runClosed(sec) { t += sec;","function runClosed(sec) { CUR='offline'; t += sec;");
+code=code.replace("const deal = d => { applyDamage(d); mark(); };","const deal = (d,src) => { const o=CUR; CUR=src||CUR; applyDamage(d); CUR=o; mark(); };");
+code=code.replace("if (r.kind === 'crack') deal(r.value); }","if (r.kind === 'crack') deal(r.value,'goldcrack'); }");
+code=code.replace("const r = goldEffect(rollGold());","CUR='gold'; const r = goldEffect(rollGold()); CUR='?';");
+code=code.replace("if (active || S.auto.net) { gainDust(chestReward());","if (active || S.auto.net) { CUR='chest'; gainDust(chestReward()); CUR='?';");
+code=code.replace("for (let k = 0; k < 8; k++) deal(meteorDamage());","for (let k = 0; k < 8; k++) deal(meteorDamage(),'meteor');");
+code=code.replace("const d = skillEffect(sk.id); if (d) deal(d); }","const d = skillEffect(sk.id); if (d) deal(d,'bomb'); }");
+code=code.replace("deal((D.dps + D.botDps + tapDmg) * dt);","CUR='dpsbuff'; const bb=S.buffs.length>0; deal(D.dps*dt, bb?'dps+buff':'dps'); deal(D.botDps*dt,'bot'); deal(tapDmg*dt, bb?'tap+buff':'tap');");
+code=code.replace("if (onBreak) onBreak(L, boss, bonus, breaks === 0);","");
+code=code.replace("    gainDust(bonus);\n","    {const o=CUR;CUR=boss?'bossbonus':'layerbonus'; gainDust(bonus); CUR=o;}\n");
+code+=`\nconst st=Object.assign({},STRATS.casual,{sessions:[[0,${process.argv[2]||20}]]}); simulate(st,1); const tot=Object.values(SRC).reduce((a,b)=>a+b,0); console.log(Object.entries(SRC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+(100*v/tot).toFixed(1)+'%').join(' | '), 'total', fmt(tot));`;
+vm.runInNewContext(code,{console,Date,Math,JSON,BAL_OVERRIDE:JSON.parse(process.argv[3]||'{}')});

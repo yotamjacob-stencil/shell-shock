@@ -1,0 +1,5 @@
+const fs=require('fs'),vm=require('vm'),path=require('path');const root=path.join(__dirname,'..');
+let code=['js/1-core.js','js/2-econ.js','sim/engine.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+code=code.replace("if (ok) R.buys.push([act, x.k, x.cost]);","if (ok) { R.buys.push([act, x.k, x.cost]); if (act < LIM) console.log(act+'s', 'pb='+Math.round(x.cost/(x._g||1))+'s', x.k, x.k==='u'?x.id:x.k==='m'?MONKEYS[x.i].id:x.i, 'cost', fmt(x.cost), '-> income', fmt(income(),1), 'L'+S.layer, 'buffs', S.buffs.map(b=>b.id).join(',')); }");
+code+=`\nvar _r=simulate(Object.assign({},STRATS[process.argv[3]||'casual'],{sessions:[[0,${process.argv[2]||10}]],between:'closed'}),1); console.log('END', JSON.stringify({dps:D.dps,dpsNoBuff:D.dpsNoBuff,tap:D.tap,avgTap:D.avgTap,bot:D.botDps,dustMul:D.dustMul,all:D.all,mk:S.monkeys,typeMul:D.typeMul,mAll:D.monkeyAll,ups:Object.keys(S.ups),w:S.weapons,eq:S.equip,auto:S.auto,ach:Object.keys(S.ach).length}));`;
+vm.runInNewContext(code,{console,Date,Math,JSON,process,LIM:(+process.argv[2]||10)*60,BAL_OVERRIDE:JSON.parse(process.argv[4]||'{}')});
