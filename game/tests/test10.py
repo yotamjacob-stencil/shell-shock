@@ -4,16 +4,19 @@ import asyncio, json
 from playwright.async_api import async_playwright
 CASES = [
  # (description, setup js, expected tabs with dot)
- ('fresh game, 0 dust', "S.dust=0", []),
- ('45 dust: chimp affordable', "S.dust=45", ['monkeys']),
+ ('fresh game: Baby Chimp is new to the player', "S.dust=0", ['monkeys']),
+ ('first visit: Baby Chimp is new', "S.dust=45; S.mSeen=0", ['monkeys']),
+ ('chimp affordable but already seen', "S.dust=45; S.mSeen=1", []),
  ('nothing affordable', "S.dust=5; S.monkeys[0]=1; recalc()", []),
  ('spoon affordable', "S.dust=2800; S.monkeys[0]=99; recalc()", ['weapons','upgrades'] ),
- ('upgrade affordable only', "S.monkeys[0]=1; S.weapons={fist:1}; S.dust=320; recalc()", ['monkeys']),
+ ('chimp affordable, nothing new', "S.monkeys[0]=1; S.weapons={fist:1}; S.dust=320; recalc()", []),
+ ('new monkey type discovered', "S.dust=0; S.disc[1]=1; recalc()", ['monkeys']),
+ ('after looking at Monkeys', "S.dust=0; openMenu('monkeys'); refreshDots(); closeMenu()", []),
  ('automation open + bot affordable', "S.maxLayer=26; S.monkeys=MONKEYS.map(()=>0); S.monkeys[0]=200; S.weapons={fist:1}; S.dust=8100; recalc()", ['auto','upgrades','weapons']),
  ('expedition idle', "S.maxLayer=46; S.dust=0; recalc()", ['expeditions']),
  ('expedition running', "S.maxLayer=46; S.dust=0; S.exp={id:'grove',start:Date.now(),end:Date.now()+9e5,dust:5}; recalc()", []),
  ('expedition done', "S.maxLayer=46; S.dust=0; S.exp={id:'grove',start:0,end:Date.now()-1,dust:5}; recalc()", ['expeditions']),
- ('tree node affordable', "S.maxLayer=1; S.exp=null; S.dust=0; S.yolks=1; recalc()", ['tree']),
+ ('tree node affordable', "S.maxLayer=1; S.unlocked={}; S.exp=null; S.dust=0; S.yolks=1; recalc()", ['tree']),
  ('prestige worthwhile', "S.yolks=0; S.allDust=1e15; recalc()", ['prestige']),
  ('infusion affordable', "S.allDust=0; S.tree={root:1,f1:1,s1:1,g1:1,t1:1}; S.yolks=30; recalc()", ['prestige','tree']),
 ]
@@ -30,7 +33,8 @@ async def main():
             got = await pg.evaluate("[...document.querySelectorAll('.nitem.buy')].map(e=>e.dataset.id).sort()")
             # cross-check: does each dotted screen really have an enabled buy/claim button? open each nav item and look
             real = []
-            for t in ['monkeys','upgrades','weapons','auto','expeditions','prestige','tree']:
+            if await pg.evaluate("hireableTypes() > (S.mSeen||0)"): real.append('monkeys')
+            for t in ['upgrades','weapons','auto','expeditions','prestige','tree']:
                 await pg.evaluate(f"openMenu('{t}'); if('{t}'==='prestige') SUB.prestige=(S.allDust>1e10?'egg':'infuse'); markDirty(true); updatePanel(); updateCosts();")
                 has = await pg.evaluate("""[...document.querySelectorAll('#mInner [data-act=buyM],[data-act=buyU],[data-act=buyW],[data-act=buyA],[data-act=sendX],[data-act=claimX],[data-act=buyT],[data-act=infuse],[data-act=prestige]')].some(b=>!b.disabled)""")
                 if t=='tree': has = await pg.evaluate("TREE.some(n=>treeAvail(n)&&S.yolks>=n.cost)")

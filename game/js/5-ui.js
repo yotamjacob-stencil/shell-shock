@@ -40,9 +40,11 @@ function notifyTab(id) { if (menuOpen() && curTab() === id) return; NEWTAB.add(i
 
 /* ---------- golden dots: something to buy / claim / see ---------- */
 // each menu's dot mirrors exactly what that screen lets you buy / claim right now
+function hireableTypes() { let n = 0; for (let i = 0; i < MONKEYS.length; i++) if (monkeyKnown(i) && !monkeyGated(i)) n++; return n; }
 function buyable() {
   const b = new Set();
-  for (let i = 0; i < visibleMonkeys(); i++) { const known = monkeyKnown(i); if (known && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i, Math.max(1, amtFor(i)))) { b.add('monkeys'); break; } }
+  // Monkeys: only when a new monkey type has become hireable and you haven't looked yet
+  if (hireableTypes() > (S.mSeen || 0)) b.add('monkeys');
   if (upgradeAvailable().some(u => S.dust >= upgCost(u))) b.add('upgrades');
   const nx = WEAPONS.findIndex(w => !S.weapons[w.id]);
   if (nx >= 0 && S.dust >= weaponCost(nx)) b.add('weapons');
@@ -76,6 +78,7 @@ function announceBuyables() {
   for (const n of TREE) if (treeAvail(n) && S.yolks >= n.cost) { if (say('t' + n.id, `<b>Yolk Tree node affordable!</b>${n.name}`, n.icon === 'monkey' ? 'monkey:0' : n.icon, 'tree', n.id)) return; }
 }
 function refreshDots() {
+  if (menuOpen() && curTab() === 'monkeys') S.mSeen = hireableTypes();
   announceBuyables();
   const b = buyable(); NEWTAB.forEach(t => b.add(t));
   document.querySelectorAll('.nitem').forEach(el => el.classList.toggle('buy', b.has(el.dataset.id) && !navLocked(el.dataset.id)));
