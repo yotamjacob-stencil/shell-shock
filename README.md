@@ -6,7 +6,7 @@ The game as a mobile-first web app on Vercel, with automatic cloud saves in Verc
 
 1. **Import** this repo at [vercel.com/new](https://vercel.com/new) and press **Deploy**. No settings to change.
 2. In the new project open **Storage → Create → Blob**, pick **Private**, and connect it to the project
-   (this adds `BLOB_READ_WRITE_TOKEN` automatically).
+   (this adds `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` automatically; the code handles either).
 3. **Redeploy** once (Deployments → ⋯ → Redeploy) so the functions pick up the token.
 
 That's it. The game also works before step 2; it just saves on the device only.
