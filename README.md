@@ -14,7 +14,7 @@ That's it. The game also works before step 2; it just saves on the device only.
 ## How saving works
 
 - The game saves to the device every 15 seconds, as before.
-- `src/cloud.js` copies that save to Blob about once a minute and whenever the app is closed or hidden.
+- `src/cloud.js` copies that save to Blob every 10 minutes of play and when the app is closed (at most every 3 minutes). That keeps a small player base inside the free Hobby allowance of 2,000 Blob writes a month.
 - Every player gets a code like `KQ7MP-2XH9D-WZ4RT`. **Settings → Cloud code** shows it; **Load code** moves a save to another device.
 - The save with the most progress always wins, so an old tab left open can't overwrite newer progress.
 - Saves live at `saves/<CODE>.json` in the Blob store. A public store also works (set `BLOB_ACCESS=public` to skip the fallback).

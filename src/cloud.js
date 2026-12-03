@@ -1,7 +1,8 @@
 /* Cloud save for the hosted app.
    - Every player gets a save code (like KQ7MP-2XH9D-WZ4RT) on first visit, kept on the device.
-   - The game still saves to the device every 15s; this copies that save to Vercel Blob
-     about once a minute and whenever the app is closed or hidden.
+   - The game still saves to the device every 15s; this copies that save to Vercel Blob every 10 minutes
+     of play and when the app is closed or hidden (at most every 3 minutes), to stay inside
+     Vercel's free Blob allowance (2,000 writes a month on Hobby).
    - The save with the most progress (lifetime dust) always wins: on start, a cloud copy that is further along
      (the same code played on another device) is loaded, and the server refuses to let an old tab overwrite it.
    - Settings → "Cloud code" shows the code; "Load code" moves a save onto this device. */
@@ -15,7 +16,8 @@
 
   let code = localStorage.getItem(IDK);
   if (!CODE.test(code || '')) { code = newCode(); localStorage.setItem(IDK, code); }
-  let seen = Number(localStorage.getItem(SEENK)) || 0, dirty = true, state = 'idle', busy = false;
+  const EVERY = 10 * 60e3, HIDE_GAP = 3 * 60e3;
+  let seen = Number(localStorage.getItem(SEENK)) || 0, dirty = true, state = 'idle', busy = false, pushedAt = 0;
   const markSeen = t => { seen = t; try { localStorage.setItem(SEENK, String(t)); } catch (e) { } };
 
   async function push(closing) {
@@ -23,7 +25,7 @@
     const { last, progress } = info(data); if (last <= seen) { dirty = false; return; }
     const body = JSON.stringify({ id: code, last, progress, data });
     if (closing && body.length > 60000) return; // browsers cap keepalive requests at 64 KB
-    busy = true;
+    busy = true; pushedAt = Date.now();
     try {
       const r = await fetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: !!closing });
       if (r.ok) { markSeen(last); dirty = false; state = 'saved'; }
@@ -59,9 +61,10 @@
     push();
     try { if (sessionStorage.getItem('shellshock_cloud_note')) { sessionStorage.removeItem('shellshock_cloud_note'); setTimeout(() => { if (typeof toast === 'function') toast('<b>Cloud save loaded</b>Picked up your progress from another device.', 'egg'); }, 1500); } } catch (e) { }
   })();
-  setInterval(() => { if (dirty) push(); }, 60000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) push(true); });
-  window.addEventListener('pagehide', () => push(true));
+  const due = gap => dirty && Date.now() - pushedAt >= gap;
+  setInterval(() => { if (due(EVERY)) push(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && due(HIDE_GAP)) push(true); });
+  window.addEventListener('pagehide', () => { if (due(HIDE_GAP)) push(true); });
   window.addEventListener('online', () => push());
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
