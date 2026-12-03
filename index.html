@@ -120,8 +120,8 @@
    back to the foreground, and every 5 minutes while playing, it checks. If a newer build is live, it
    saves and reloads: instantly when returning to the app, after a short notice mid-game. */
 (function () {
-  window.__BUILD = '86beabbd22';
-  window.__APP = { version: '1.8', date: 'Dec 3, 2026', build: '86beabbd22' };
+  window.__BUILD = 'dda1dd4b81';
+  window.__APP = { version: '1.9', date: 'Dec 3, 2026', build: 'dda1dd4b81' };
   if (!/^https?:$/.test(location.protocol)) return;
   let reloading = false;
   function reload(now) {
@@ -4124,7 +4124,8 @@ const INFO_TABS = ['codex', 'wiki', 'more'];
 // Automation survives once the Bot Blueprint tree node is owned
 function lostOnPrestige(id) { return id === 'monkeys' || id === 'upgrades' || (id === 'auto' && !T('t2')); }
 function navGroups() {
-  const order = ['monkeys', 'upgrades', 'auto', 'weapons', 'heroes', 'prestige', 'tree', 'expeditions', 'relics', 'challenges', 'daily', 'market', 'wardrobe'];
+  // in the order things unlock: start, layer 25, 35, 45, 55, 70, 80, first prestige, 2 and 3 prestiges
+  const order = ['monkeys', 'upgrades', 'weapons', 'auto', 'wardrobe', 'expeditions', 'daily', 'relics', 'heroes', 'prestige', 'tree', 'market', 'challenges'];
   return [
     { g: 'THIS EGG', note: 'lost on prestige', cls: 'rs', items: order.filter(lostOnPrestige).map(k => NAV_ALL[k]) },
     { g: 'FOREVER', note: 'kept on prestige', cls: 'kp', items: order.filter(k => !lostOnPrestige(k)).map(k => NAV_ALL[k]) },

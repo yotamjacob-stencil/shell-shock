@@ -11,7 +11,8 @@ const INFO_TABS = ['codex', 'wiki', 'more'];
 // Automation survives once the Bot Blueprint tree node is owned
 function lostOnPrestige(id) { return id === 'monkeys' || id === 'upgrades' || (id === 'auto' && !T('t2')); }
 function navGroups() {
-  const order = ['monkeys', 'upgrades', 'auto', 'weapons', 'heroes', 'prestige', 'tree', 'expeditions', 'relics', 'challenges', 'daily', 'market', 'wardrobe'];
+  // in the order things unlock: start, layer 25, 35, 45, 55, 70, 80, first prestige, 2 and 3 prestiges
+  const order = ['monkeys', 'upgrades', 'weapons', 'auto', 'wardrobe', 'expeditions', 'daily', 'relics', 'heroes', 'prestige', 'tree', 'market', 'challenges'];
   return [
     { g: 'THIS EGG', note: 'lost on prestige', cls: 'rs', items: order.filter(lostOnPrestige).map(k => NAV_ALL[k]) },
     { g: 'FOREVER', note: 'kept on prestige', cls: 'kp', items: order.filter(k => !lostOnPrestige(k)).map(k => NAV_ALL[k]) },
