@@ -218,6 +218,11 @@ const LINES = {
     'You\'re doing amazing sweetie!', 'I put the FUN in... fun-damentally unemployed.', 'Is the egg... purring?',
     'What do you call a sad egg? Down in the yolks. Heh. Heh heh.', 'I love my job. My job is hitting things.',
     'Wait, which way is up?', 'Oops. Wrong egg. Nope, same egg. Only one egg.', 'If I believe hard enough, I\'m a hawk.',
+    'I am Mojo Jojo! ...no wait, I\'m Bonbon.', 'To bonk, or not to bonk? BONK.', 'I\'m kind of a big deal. In monkey inches.',
+    'Wingardium Bonk-iosa!', 'Bonk, Bonk, Bonk. Licensed to bonk.', 'Somebody once told me... to hit this egg.', 'Live, laugh, bonk.',
+    'I\'m not crying, you\'re crying. It\'s yolk.', 'Achievement unlocked: being adorable.', 'Ctrl+Z! Ctrl+Z! ...that\'s not how eggs work.',
+    'My horoscope said "crack things today".', 'Today\'s forecast: 100% chance of bonk.', 'I identify as a very small gorilla.',
+    'Sir, this is an egg.', 'They see me flappin\', they hatin\'.', 'I\'ve got 99 problems and the egg is all of them.',
   ],
   evil: [
     'One day I\'ll crack YOU. ...Kidding. Unless?', '#@$%! This shell is harder than my ex\'s heart!',
@@ -229,6 +234,11 @@ const LINES = {
     'My evil laugh needs work. Hehe. No. MWAHAHA. Better.', 'I\'d sell my mother for a banana. Tell no one.', 'What the $%&#?! It moved!',
     'I signed the union card with a fake name: "Kevin".', 'This egg owes me money.', 'Pain is temporary. Egg is forever. #@$%.',
     'You call that a tap? My grandma taps harder. She\'s a rock.', 'Frick frack, crack that #@$% back!',
+    'I am inevitable. And so is this #@$% bonk.', 'Release the Kraken! ...wait, that\'s my cousin.', 'Say hello to my little bonk!',
+    'Resistance is futile, egg.', 'You want a piece of me?! ...a SMALL piece?', 'I didn\'t choose the bonk life. The bonk life chose me.',
+    'Your shell is weak. Your yolk is weaker.', 'One egg to rule them all. And I\'m gonna BREAK it.', 'Hasta la vista, shell-y.',
+    'I drink your milkshake! ...it\'s egg nog. Gross.', 'Ever bonked an egg in the pale moonlight?', 'I\'m the danger. And also #@$% hungry.',
+    'Winter is coming. So is my #@$% fist.', 'They call me the Eggs-terminator.', 'Bow before me, oval one!',
   ],
   ouch: ['OW! What the #@$%?!', 'Hey! I\'m WORKING here!', 'Touch me again and I\'m telling HR.', 'Personal space, buddy!', 'Rude!!', 'That\'s it. I\'m unionizing.', 'Do I bonk YOU? ...Don\'t answer that.', 'Hehe that tickles. NOW DIE. Jk.', '*screeches in monkey*'],
   strike: ['NO BANANAS, NO BONKING!', 'Fair wages for fair wings!', 'We want dental!', 'Monkeys united will never be... uh... what\'s the word', 'Strike! Strike! ...what are we striking?'],
@@ -426,6 +436,45 @@ const ACHS = [];
   add('bot', 'Robot Overlord', 'Build a Tapper Bot.', () => S.auto.bot >= 1, 'gear');
   ['spring', 'summer', 'autumn', 'winter'].forEach(s => add('season_' + s, s[0].toUpperCase() + s.slice(1) + ' Cracker', `Play during ${s}.`, () => S.seen['season_' + s], 'leaf'));
   ['halloween', 'winterfest', 'newyear', 'valentine', 'stpatrick', 'eggfest'].forEach(h => add('hol_' + h, HOLIDAY_NAMES[h], `Celebrate ${HOLIDAY_NAMES[h]} with the monkeys.`, () => S.seen['hol_' + h], 'gift'));
+  // tiered counters: [stat getter, icon, id prefix, describe(n), [[n, name], ...]]
+  const st = k => () => S.stats[k] || 0;
+  const tiers = [
+    [st('taps'), 'fist', 'tapx', n => `Tap the egg ${fmt(n)} times.`, [[1e7, 'Ten Million Bonks']]],
+    [st('tosses'), 'monkey', 'toss', n => `Toss ${fmt(n)} monkeys across the sky.`, [[5, 'Monkey Juggler'], [50, 'Professional Yeeter'], [250, 'Air Traffic Controller']]],
+    [st('pokes'), 'finger', 'poke', n => `Poke ${fmt(n)} monkeys.`, [[10, 'Poke Master'], [200, 'Annoying, Really']]],
+    [st('golden'), 'goldm', 'goldx', n => `Catch ${fmt(n)} Golden Monkeys.`, [[200, 'Gold Rush'], [500, 'Fort Knox']]],
+    [st('crits'), 'bomb', 'critx', n => `Land ${fmt(n)} critical hits.`, [[1000, 'Critical Mass'], [1e5, 'Crit Happens']]],
+    [st('chests'), 'chest', 'chestx', n => `Open ${fmt(n)} treasure chests.`, [[100, 'Chest Hoarder'], [500, 'Pirate King']]],
+    [st('meteors'), 'fire', 'meteorx', n => `Survive ${n} meteor showers.`, [[10, 'Meteorologist'], [50, 'Space Rock Collector']]],
+    [st('strikes'), 'scroll', 'strikex', n => `Resolve ${n} monkey strikes.`, [[5, 'Union Rep'], [25, 'Labor Secretary']]],
+    [st('skills'), 'bolt', 'skillx', n => `Use active skills ${fmt(n)} times.`, [[25, 'Button Masher'], [250, 'Cooldown Connoisseur'], [1000, 'Skill Issue? Never.']]],
+    [st('maxCombo'), 'fire', 'combox', n => `Reach a ${n}x combo.`, [[100, 'Combo King'], [200, 'Maximum Overdrive']]],
+    [() => Object.keys(S.wMast || {}).length, 'hammer', 'mast', n => `Master ${n} weapon${n > 1 ? 's' : ''}.`, [[1, 'Master of One'], [3, 'Weapon Sensei'], [6, 'Bonk Grandmaster']]],
+    [() => Object.values(S.heroes || {}).filter(v => (v.lv || v) > 0).length, 'hero', 'heroc', n => `Recruit ${n} hero${n > 1 ? 'es' : ''}.`, [[1, 'Hero Hire'], [5, 'League of Bonk']]],
+    [st('dailies'), 'calendar', 'dailyx', n => `Crack ${n} Daily Egg${n > 1 ? 's' : ''}.`, [[1, 'Daily Grind'], [7, 'Week of Eggs'], [30, 'Egg-a-Day Habit']]],
+    [st('deals'), 'market', 'dealx', n => `Buy ${n} Egg Market deal${n > 1 ? 's' : ''}.`, [[1, 'Shady Deal'], [10, 'Regular Customer'], [50, 'Market Mogul']]],
+    [st('talks'), 'talk', 'talkx', n => `Chat with the egg ${n} times.`, [[5, 'Egg Therapist'], [25, 'Egg Whisperer, Pro']]],
+    [st('rivals'), 'egg', 'rivalx', n => `Meet the rival egg ${n} times.`, [[5, 'Rival Wrangler']]],
+    [st('weakHits'), 'target', 'weakx', n => `Hit ${fmt(n)} boss weak spots.`, [[50, 'Weak Spot Sniper'], [1000, 'Surgical Striker']]],
+    [st('layersBroken'), 'egg', 'brk', n => `Break ${fmt(n)} layers in total.`, [[100, 'Layer Cake'], [1000, 'Lasagna of Shells'], [10000, 'Infinite Onion']]],
+    [() => S.stats.time || 0, 'clock', 'time', n => `Play for ${n / 3600} hour${n > 3600 ? 's' : ''}.`, [[3600, 'Just One More Tap'], [36000, 'Ten Hour Bonk'], [360000, 'Lifer']]],
+    [() => S.prestiges || 0, 'yolk', 'prex', n => `Prestige ${n} times.`, [[50, 'Eggternal Return'], [100, 'Groundhog Egg']]],
+    [st('awakes'), 'egg', 'awake', n => `Wake the egg up ${n} time${n > 1 ? 's' : ''}.`, [[1, 'It\'s Alive!'], [25, 'Light Sleeper']]],
+    [st('eggKOs'), 'fist', 'ko', n => `Break the awakened egg's shield ${n} time${n > 1 ? 's' : ''}.`, [[1, 'K.O.!'], [10, 'Egg Boxer'], [50, 'Undisputed Champ']]],
+    [st('dodgeWins'), 'star', 'dodge', n => `Out-dodge the dodgy egg ${n} time${n > 1 ? 's' : ''}.`, [[1, 'Float Like a Butterfly'], [10, 'Sting Like a Bee']]],
+    [st('weathers'), 'storm', 'wxn', n => `Live through ${n} weather events.`, [[10, 'Weather Watcher'], [50, 'Storm Chaser']]],
+    [st('bolts'), 'bolt', 'bolt', n => `Get the egg struck by lightning ${n} times.`, [[10, 'Lightning Rod'], [100, 'Thor\'s Favorite Egg']]],
+    [st('bananas'), 'banana', 'bnn', n => `Catch ${fmt(n)} falling bananas.`, [[25, 'Banana Catcher'], [250, 'Banana Republic'], [1000, 'Potassium Tycoon']]],
+    [st('wakeups'), 'zzz', 'wake', n => `Wake up ${n} napping monkey${n > 1 ? 's' : ''}.`, [[1, 'Rise and Shine'], [25, 'Alarm Clock'], [100, 'Drill Sergeant']]],
+    [st('convos'), 'talk', 'convo', n => `Overhear ${n} monkey conversation${n > 1 ? 's' : ''}.`, [[1, 'Eavesdropper'], [25, 'Gossip Columnist'], [100, 'Monkey Podcast']]],
+    [st('ufos'), 'eye', 'ufo', n => `Tap ${n} passing UFO${n > 1 ? 's' : ''} at night.`, [[1, 'Close Encounter'], [10, 'Abductee']]],
+    [st('balloons'), 'gift', 'balloon', n => `Tap ${n} passing hot-air balloon${n > 1 ? 's' : ''}.`, [[1, 'Pop Goes the Balloon']]],
+    [st('hi5'), 'monkey', 'hi5', n => `See monkeys high-five ${n} times.`, [[10, 'Up Top!'], [100, 'Team Spirit']]],
+  ];
+  tiers.forEach(([get, icon, pre, desc, list]) => list.forEach(([n, nm], k) => add(pre + k, nm, desc(n), () => get() >= n, icon)));
+  [['storm', 'Thunderstruck', 'storm'], ['bananas', 'Make It Rain', 'banana'], ['heat', 'Feeling Hot Hot Hot', 'fire'], ['blizzard', 'Frozen Solid', 'snowflake'], ['rainbow', 'What Does It Mean?!', 'rainbow'],
+    ['hail', 'Hail Yeah', 'snowflake'], ['tornado', 'Not in Kansas', 'tornado'], ['eclipse', 'Total Eclipse of the Egg', 'eclipse'], ['aurora', 'Northern Lights', 'star']]
+    .forEach(([id, nm, icon]) => add('wx_' + id, nm, `Experience the ${{ storm: 'Thunderstorm', bananas: 'Banana Rain', heat: 'Heat Wave', blizzard: 'Blizzard', rainbow: 'Double Rainbow', hail: 'Hailstorm', tornado: 'Tornado', eclipse: 'Solar Eclipse', aurora: 'Aurora' }[id]}.`, () => S.seen['wx_' + id], icon));
   // secrets
   const sec = [
     ['banana', 'Potassium Overload', 'Type "banana" anywhere.'], ['konami', 'Cheat Monkey', 'Enter the ancient code. ↑↑↓↓←→←→BA'],

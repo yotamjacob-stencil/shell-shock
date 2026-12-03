@@ -289,7 +289,7 @@ function strikeSpeech() {
 /* ---------- per-frame & per-second hooks ---------- */
 function featuresUpdate(dt) {
   updateWeaponShow(dt);
-  updateWeak(dt); updateFling(dt); updateRival(dt);
+  updateWeak(dt); updateFling(dt); updateRival(dt); funUpdate(dt);
   if (MERCH) { MERCH.t += dt; if (!MERCH.said && MERCH.t > 3) { MERCH.said = 1; const X = MERCH.dir > 0 ? lerp(-20, GAME.W + 20, 3 / 7) : lerp(GAME.W + 20, -20, 3 / 7); floatText(X, GAME.H * .22 - 14, 'FRESH DEALS!', '#ffd34e', 1, -14); } if (MERCH.t > 7) MERCH = null; }
 }
 function featuresTick() {

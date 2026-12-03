@@ -175,6 +175,30 @@ const ICONS = {
     shape(x, pMany(pCirc(7.6, 11.5, 4.4), pCirc(12.5, 8.6, 5.6), pCirc(17.2, 11.8, 4.2), pRect(7.6, 10, 9.6, 6, 1)), '#c8d0e8', { outlineFirst: true, sd: .2 });
     shape(x, pPoly([[13, 13], [9, 18.5], [12, 18.5], [10.5, 23], [16, 16.5], [13, 16.5], [14.6, 13]]), '#ffe040', { lw: 1 });
   },
+  snowflake(x) {
+    x.save(); x.lineCap = 'round';
+    for (const [w, c] of [[3.6, ICON.OUT], [1.8, '#e8f6ff']]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, cx = 12 + Math.cos(a) * 9, cy = 12 + Math.sin(a) * 9; x.moveTo(12, 12); x.lineTo(cx, cy); const mx = 12 + Math.cos(a) * 5.5, my = 12 + Math.sin(a) * 5.5; x.moveTo(mx, my); x.lineTo(mx + Math.cos(a + .8) * 3, my + Math.sin(a + .8) * 3); x.moveTo(mx, my); x.lineTo(mx + Math.cos(a - .8) * 3, my + Math.sin(a - .8) * 3); } x.stroke(); }
+    x.restore(); x.fillStyle = '#ffffff'; x.fillRect(11, 11, 2, 2);
+  },
+  rainbow(x) {
+    x.save(); const cols = ['#ff5a5a', '#ffa03a', '#ffe04a', '#6ee06e', '#4ab0ff', '#9a6aff'];
+    x.lineWidth = 15.5; x.strokeStyle = ICON.OUT; x.beginPath(); x.arc(12, 19, 7.4, Math.PI, TAU); x.stroke();
+    cols.forEach((c, j) => { x.lineWidth = 1.7; x.strokeStyle = c; x.beginPath(); x.arc(12, 19, 13.4 - j * 1.6, Math.PI, TAU); x.stroke(); });
+    x.restore(); shape(x, pMany(pCirc(4, 19, 3), pCirc(7.5, 19.6, 2.6)), '#ffffff', { lw: 1, shade: false }); shape(x, pMany(pCirc(20, 19, 3), pCirc(16.5, 19.6, 2.6)), '#ffffff', { lw: 1, shade: false });
+  },
+  tornado(x) {
+    const rows = [[3, 18], [5, 15], [7, 12.5], [9, 10], [11, 8], [13, 6.4], [15, 5], [17, 4]];
+    shape(x, pPoly([[3, 3], [21, 3], [14, 12], [13.5, 18], [11, 21.5], [10.8, 18], [10, 12]]), '#b4b4c8', { sd: .25 });
+    x.strokeStyle = '#7a7a90'; x.lineWidth = 1; rows.forEach(([y, w], i) => { if (i % 2) { x.beginPath(); x.moveTo(12 - w / 2 + (i % 4 ? 1 : -1), y + 1); x.lineTo(12 + w / 2 + (i % 4 ? 1 : -1), y + 1); x.stroke(); } });
+  },
+  eclipse(x) {
+    const g = x.createRadialGradient(12, 12, 6, 12, 12, 12); g.addColorStop(0, 'rgba(255,211,78,.9)'); g.addColorStop(1, 'rgba(255,211,78,0)'); x.fillStyle = g; x.fillRect(0, 0, 24, 24);
+    shape(x, pCirc(12, 12, 7.6), '#ffd34e', { shade: false }); shape(x, pCirc(13.4, 11.4, 7), '#1a1030', { shade: false, lw: 1 });
+  },
+  zzz(x) {
+    shape(x, pCirc(9.5, 14.5, 7.5), '#bfe0ff', { sd: .25 }); shape(x, pCirc(12, 12.2, 6.4), '#2a2450', { shade: false, lw: 0 });
+    x.fillStyle = '#ffffff'; x.font = 'bold 8px monospace'; x.fillText('z', 15, 9); x.font = 'bold 6px monospace'; x.fillText('z', 19.5, 5);
+  },
   qmark(x) {
     const q = () => { x.beginPath(); x.arc(12, 8.4, 4.6, Math.PI * 1.05, Math.PI * 2.5); x.lineTo(12, 15.4); };
     x.save(); x.lineCap = 'round'; x.lineJoin = 'round';

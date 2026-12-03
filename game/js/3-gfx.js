@@ -278,7 +278,7 @@ function uvOf(p) {
   const V = clamp(Math.floor((p[1] / EGG.B * .5 + .5) * VC), 0, VC - 1);
   return [U, VC - 1 - V];
 }
-function eggScale() { const p = EGG.pop; const s = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * 9) * .7; return s; }
+function eggScale() { const p = EGG.pop; const s = p >= 1 ? 1 : 1 - Math.pow(1 - p, 3) * Math.cos(p * 9) * .7; return s * (EGG.grow || 1); }
 /* screen (lowres) -> egg uv */
 function eggHitAt(sx, sy) {
   const sc = eggScale(), sqx = (1 + EGG.squash) * sc, sqy = (1 - EGG.squash) * sc;
@@ -567,6 +567,7 @@ function drawParts(x, t) {
       case 'smoke': x.globalAlpha = k * .6; x.fillStyle = '#8a8098'; fillCirc(x, p.x, p.y, p.s * (1.6 - k * .6)); break;
       case 'bolt': { x.globalAlpha = k > .5 ? 1 : k * 2; x.fillStyle = p.c; for (const [a, b] of p.pts) x.fillRect(a, b, 1, 1); break; }
       case 'beam': { x.globalAlpha = k; x.fillStyle = p.c; for (let i = 0; i < p.len; i++) x.fillRect(Math.round(p.x + p.dx * i), Math.round(p.y + p.dy * i), p.s, p.s); break; }
+      case 'zz': { x.globalAlpha = Math.min(1, k * 2); x.fillStyle = p.c; const X = Math.round(p.x), Y = Math.round(p.y); x.fillRect(X, Y, 3, 1); x.fillRect(X + 1, Y + 1, 1, 1); x.fillRect(X, Y + 2, 3, 1); break; }
       case 'img': { x.globalAlpha = Math.min(1, k * 3); x.drawImage(p.img, Math.round(p.x - p.img.width / 2), Math.round(p.y - p.img.height / 2)); break; }
     }
   }

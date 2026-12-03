@@ -455,13 +455,10 @@ function abandonChallenge() { econAbandonChallenge(); toast('<b>Challenge abando
 
 /* ---------- prestige ---------- */
 function prestigeNow() {
-  const g = econPrestige(); if (g <= 0) return;
+  const top = Math.max(S.runMaxLayer || 1, S.layer || 1), g = econPrestige(); if (g <= 0) return;
   SWARM.length = 0; BUBBLES.length = 0; GOLD = null; CHEST = null; METEORS = []; meteorLeft = 0; combo = 0; hideEventBar();
-  setupEggLayer(1); rebuildSwarm(true); setCursor();
-  EGG.pop = 0; flash(1); shake(10); SFX.brk();
-  glitter(EGG.cx, EGG.cy, 80, EGG.B * 1.5, ['#ffd34e', '#fff6b0', '#ffffff', '#ff9f1c']);
-  showBanner('A NEW EGG IS LAID', `+${g} Yolks · prestige level ${S.prestigeLevel} (+${fmt(S.prestigeLevel * BAL.yolkPct * 100)}% to everything)`);
-  checkAchs(); save(); markDirty(true); closeMenu();
+  setCursor(); closeMenu(); save();
+  startRegrow(top, g); // the egg regrows every layer in a few seconds, then a big pop (4d-fun.js)
 }
 
 /* ---------- save / load / offline ---------- */
@@ -557,6 +554,7 @@ function onDown(e) {
   try { GAME.fx.setPointerCapture(e.pointerId); } catch (_) { }
   if (GOLD && Math.hypot(GOLD.x - lx, GOLD.y - ly) < 15) { catchGold(); return; }
   if (CHEST && CHEST.landed && !CHEST.open && Math.abs(CHEST.x - lx) < 10 && Math.abs(CHEST.y - 4 - ly) < 10) { openChest(); return; }
+  if (funTap(lx, ly)) return;
   const hit = eggHitLoose(lx, ly);
   if (hit) { doTap(hit[1], hit[2], hit[0]); PTRS[e.pointerId].egg = true; PTRS[e.pointerId].hold = 0; return; }
   const m = hitMonkey(lx, ly); if (m) { grabMonkey(m, PTRS[e.pointerId]); return; }
@@ -707,9 +705,10 @@ function render() {
   for (const [tx, ty] of BG.tufts) { const X = Math.round(((tx - EGG.yaw * W * .15) % W + W) % W), Y = BG.groundY + ty + 2; x.fillStyle = BG.tuftCol2; x.fillRect(X, Y, 1, 2); x.fillRect(X + 2, Y, 1, 2); x.fillStyle = BG.tuftCol; x.fillRect(X + 1, Y - 1, 1, 3); }
   drawGroundDeco(x);
   drawAmbient(x, false, t);
+  drawFunBack(x, t);
   drawRival(x, t);
   // nest back + shadow
-  const nx = Math.round(EGG.cx - BG.nestW / 2), ny = Math.round(BG.groundY - 2 - BG.nestCY);
+  const nx = Math.round(Math.round(W / 2) - BG.nestW / 2), ny = Math.round(BG.groundY - 2 - BG.nestCY); // nest stays put even when the egg hops
   x.drawImage(BG.nestBack, nx, ny);
   for (const m of SWARM) if (m.z < 0) drawMonkey(x, m);
   // aura when nearly broken
@@ -718,6 +717,7 @@ function render() {
   drawAura(x, t, false);
   renderEgg(x, t);
   drawWeakMarkers(x, t);
+  drawFunEgg(x, t);
   x.drawImage(BG.nestFront, nx, ny);
   drawNestDeco(x, nx, ny, t);
   drawAura(x, t, true);
@@ -727,6 +727,7 @@ function render() {
   for (const m of front) drawMonkey(x, m);
   drawParts(x, t);
   drawFeaturesFront(x, t);
+  drawFunFront(x, t);
   drawWeaponShow(x, t);
   // the weapon swings in just above the tap point so a finger doesn't hide it
   for (const s of SWINGS) {
@@ -813,6 +814,7 @@ function renderFx() {
     f.font = `${sz}px "Press Start 2P"`; f.lineWidth = sz / 2.5; f.strokeStyle = '#120a20'; const s = `COMBO ${Math.floor(combo)}  x${m.toFixed(2)}`;
     f.globalAlpha = Math.min(1, combo / 10); f.strokeText(s, cx, cy); f.fillStyle = `hsl(${(GAME.t * 200) % 360},100%,70%)`; f.fillText(s, cx, cy); f.globalAlpha = 1;
   }
+  drawFunFx(f, k, dpr);
   for (const b of BUBBLES) drawBubble(f, b, k, dpr);
   // first-time hints
   const hint = S.stats.taps < 3 ? 'TAP THE EGG!' : (totalMonkeys() === 0 && S.dust >= monkeyCost(0) && !S.prestiges) ? 'OPEN THE MENU AND HIRE A MONKEY!' : '';

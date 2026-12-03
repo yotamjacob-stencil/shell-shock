@@ -10,7 +10,7 @@ Live at https://shell-shock-lake.vercel.app (Vercel project `yotamjacob-7027/she
 ## Layout
 | Path | What |
 |---|---|
-| `game/js/*.js`, `game/shell.html` | Game source. Built in file-name order into one page. |
+| `game/js/*.js`, `game/shell.html` | Game source. Built in file-name order into one page. Main-screen events (awake/dodgy egg, weather, naps, chats, fly-bys, prestige regrow) are in `4d-fun.js` |
 | `game/sim/` | Balance simulator: `node game/sim/run.js 100 casual '{}'` (days, strategy, BAL overrides) |
 | `game/tests/` | Browser tests (Playwright + Chrome at `/usr/bin/google-chrome`) |
 | `src/cloud.js` | Cloud save client, inlined into `index.html` |

@@ -24,7 +24,7 @@ function freshState() {
     heroes: {}, training: null, daily: { last: -99, streak: 0, best: 0, freeze: 0 }, market: { next: 0, stock: [], visits: 0 },
     cos: { nest: 'twig', sky: 'auto', aura: 'none' }, cosOwn: {}, cosSeen: {}, hall: {},
     ach: {}, secrets: {}, seen: {}, lore: [],
-    stats: { taps: 0, crits: 0, golden: 0, chests: 0, meteors: 0, strikes: 0, skills: 0, maxCombo: 0, pokes: 0, layersBroken: 0, time: 0, handsOff: 0, bestTap: 0, megas: 0, weakHits: 0, talks: 0, rivals: 0, dailies: 0, deals: 0 },
+    stats: { taps: 0, crits: 0, golden: 0, chests: 0, meteors: 0, strikes: 0, skills: 0, maxCombo: 0, pokes: 0, layersBroken: 0, time: 0, handsOff: 0, bestTap: 0, megas: 0, weakHits: 0, talks: 0, rivals: 0, dailies: 0, deals: 0, tosses: 0, awakes: 0, eggKOs: 0, dodges: 0, dodgeWins: 0, weathers: 0, bolts: 0, hail: 0, bananas: 0, wakeups: 0, convos: 0, ufos: 0, balloons: 0, hi5: 0 },
     settings: { sound: true, quality: 'high', shake: true, numbers: true, season: 'auto', holiday: 'auto', tod: 'auto' },
     nextGold: 120, nextEvent: 240, strike: 0, buyAmt: 1, last: Date.now(), started: Date.now(), intro: false, menuTab: 'monkeys',
   };
@@ -194,9 +194,11 @@ function econPrestige(force) {
   const g = yolkGain(); if (g <= 0 && !force) return 0;
   S.prestigeLevel += g; S.yolks += g; S.prestiges++; S.challenge = null;
   const keepAuto = T('t2');
-  Object.assign(S, { dust: 0, runDust: 0, layer: 1, layerDmg: 0, runMaxLayer: 1, monkeys: MONKEYS.map((_, i) => T('s2') ? (i === 0 ? 10 : i === 1 ? 5 : 0) : 0), mDmg: MONKEYS.map(() => 0), ups: {}, buffs: [], skillCd: {}, strike: 0 });
+  Object.assign(S, { dust: 0, runDust: 0, layer: 1, layerDmg: 0, runMaxLayer: 1, monkeys: MONKEYS.map((_, i) => T('s2') ? (i === 0 ? 10 : i === 1 ? 5 : 0) : 0), mDmg: MONKEYS.map(() => 0), ups: {}, buffs: [], skillCd: {}, strike: 0,
+    // every new egg starts with only the Baby Chimp known: later monkey types must be discovered again
+    disc: T('s2') ? { 0: 1, 1: 1 } : { 0: 1 } });
   if (!keepAuto) { S.auto = { bot: 0 }; S.autoOn = {}; }
-  recalc(); return g;
+  recalc(); S.mSeen = MONKEYS.filter((_, i) => monkeyKnown(i) && !monkeyGated(i)).length; return g;
 }
 function addBuffEcon(b) { S.buffs = S.buffs.filter(x => x.id !== b.id); b.t = b.dur; S.buffs.push(b); recalc(); }
 

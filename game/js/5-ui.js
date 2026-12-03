@@ -139,6 +139,7 @@ function onAct(e) {
     case 'save': save(); toast('<b>Saved!</b>Your egg is safe. For now.', 'scroll'); break;
     case 'goto': el.remove(); goTo(el.dataset.tab, el.dataset.key, el.dataset.sub); break;
     case 'wiki': wikiSec = id; PAGE[pageKey()] = 0; markDirty(true); break;
+    case 'achcat': SUB.achcat = id; markDirty(true); break;
     default: if (typeof ACTS2 !== 'undefined' && ACTS2[a]) { ACTS2[a](el, id, i); markDirty(true); }
   }
 }
@@ -239,7 +240,7 @@ function fitTiles() {
   for (; s > 22; s--) if (fits(s)) break;
   // very short screens: squeeze the status strip above the tiles (first its details, then all of it if it has no buttons)
   const scr = g.closest('.scr'), sh = scr && scr.querySelector('.shead');
-  if (!fits(Math.max(s, 30)) && sh && !scr.classList.contains('tight2')) { scr.classList.add(scr.classList.contains('tight') ? 'tight2' : 'tight'); if (scr.classList.contains('tight2') && sh.querySelector('button')) { scr.classList.remove('tight2'); return; } return fitTiles(); }
+  if (!fits(Math.max(s, 30)) && sh && !scr.classList.contains('tight2')) { scr.classList.add(scr.classList.contains('tight') ? 'tight2' : 'tight'); if (scr.classList.contains('tight2') && sh.querySelector('button, .chipnav')) { scr.classList.remove('tight2'); s = max; for (; s > 22; s--) if (fits(s)) break; } else return fitTiles(); }
   g.style.setProperty('--ts', s + 'px'); g.style.setProperty('--tg', gap + 'px'); g.classList.toggle('tiny', s < 46);
 }
 function updateTiles() {
@@ -255,6 +256,17 @@ const C = (icon, name, body, btns = '', cls = '', cnt = '', badge = '') => `<div
 // anything locked shows only a question mark and how to unlock it — no name, picture or details
 const lockedCard = (icon, name, req) => C('qmark', '???', `<div class="req">${req}</div>`, '', 'locked');
 
+// achievements are grouped so each Codex page fits on one screen
+const ACH_CATS = [['layers', 'LAYERS'], ['growth', 'GROWTH'], ['tap', 'TAPS'], ['monkeys', 'MONKEYS'], ['luck', 'LUCK'], ['fights', 'FIGHTS'], ['world', 'WORLD']];
+function achCat(id) {
+  if (/^(lay|dust)\d/.test(id)) return 'layers';
+  if (/^(tap|crit|combo|skill|weakx)/.test(id)) return 'tap';
+  if (/^(mon\d|toss|poke|wake|convo|hi5|strike)/.test(id)) return 'monkeys';
+  if (/^(gold|chest|ufo|balloon|dailyx|dealx|bnn)/.test(id)) return 'luck';
+  if (/^(awake|ko\d|dodge|talkx|rivalx|meteor|bolt)/.test(id)) return 'fights';
+  if (/^(season_|hol_|wx)/.test(id)) return 'world';
+  return 'growth';
+}
 /* ---------- screens ---------- */
 const amtFor = i => monkeyCap(i, S.buyAmt === 'max' ? Math.max(1, maxAfford(i)) : S.buyAmt);
 function visibleMonkeys() { let n = 1; for (let i = 0; i < MONKEYS.length; i++) if (monkeyKnown(i) || S.monkeys[i] > 0) n = i + 1; return Math.min(MONKEYS.length, n + 1); }
@@ -395,7 +407,7 @@ const PANELS = {
         <div style="text-align:right"><div style="font-size:17px;color:var(--dim)">PRESTIGE LEVEL ${fmt(S.prestigeLevel)} · ${S.prestiges} egg${S.prestiges === 1 ? '' : 's'} laid</div><div style="font-size:20px;color:var(--gold)">+${fmt(S.prestigeLevel * BAL.yolkPct * 100)}% to everything</div></div></div>`;
       let body;
       if (mode === 'egg') body = `<div class="card" style="height:auto;align-items:flex-start;margin-top:10px">${img('egg', 'ic')}<div class="info"><div class="nm">Lay a new egg</div><div class="ds" id="pgain"></div><div class="ds" id="pnext"></div><div class="prog" id="pprog"><i></i></div><div style="margin-top:8px"><button class="btn" data-act="prestige" id="pbtn">Prestige</button></div></div></div>
-        <div class="wtext mhide" style="margin-top:10px"><p>Restart from layer 1 and earn <b>Yolks</b> from all the dust you've <b>ever</b> collected. Each Yolk ever earned = <em>+${BAL.yolkPct * 100}%</em> to everything, forever. Best when progress has slowed down.</p><p><b style="color:var(--gold2)">Lost:</b> dust, layer, monkeys, upgrades${T('t2') ? '' : ', automation (keep it with the Bot Blueprint tree node)'}.</p><p><b style="color:var(--cyan)">Kept forever:</b> Yolks, Yolk Tree, Infusions, weapons and masteries, heroes, relics, expeditions, completed challenges, wardrobe, achievements, secrets, lore.</p></div>`;
+        <div class="wtext mhide" style="margin-top:10px"><p>Restart from layer 1 and earn <b>Yolks</b> from all the dust you've <b>ever</b> collected. Each Yolk ever earned = <em>+${BAL.yolkPct * 100}%</em> to everything, forever. Best when progress has slowed down.</p><p><b style="color:var(--gold2)">Lost:</b> dust, layer, monkeys and their discoveries, upgrades${T('t2') ? '' : ', automation (keep it with the Bot Blueprint tree node)'}.</p><p><b style="color:var(--cyan)">Kept forever:</b> Yolks, Yolk Tree, Infusions, weapons and masteries, heroes, relics, expeditions, completed challenges, wardrobe, achievements, secrets, lore.</p></div>`;
       else body = inf ? `<div class="card" style="height:auto;align-items:flex-start;margin-top:10px">${img('yolk|x' + INFUSE.mul, 'ic')}<div class="info"><div class="nm">Yolk Infusion <span class="tag" style="color:var(--cyan)">level ${S.infuse || 0}</span></div><div class="ds">Right now: everything x${fmt(Math.pow(INFUSE.mul, S.infuse || 0), true)}. Next level costs <b style="color:var(--gold)">${fmt(ic)} Yolks</b>.</div><div style="margin-top:8px"><button class="btn" data-act="infuse" ${S.yolks >= ic ? '' : 'disabled'}>Infuse</button></div></div></div>
         <div class="wtext mhide" style="margin-top:10px"><p><em>What is this?</em> A bottomless place to spend spare Yolks once the Yolk Tree runs dry. Each level multiplies <b>everything</b> by x${INFUSE.mul}, and the levels stack (10 levels ≈ x${fmt(Math.pow(INFUSE.mul, 10), true)}). Each level costs ${INFUSE.grow}x more than the last.</p><p>Spending Yolks never lowers your prestige bonus — that comes from Yolks <b>earned</b>, not Yolks held.</p></div>`
         : lockedTeaser(FEATURES.infusion.unlock).replace('class="teaser"', 'class="teaser" style="flex:none;padding:30px 10px"');
@@ -427,14 +439,15 @@ const PANELS = {
     update() { },
   },
   codex: {
-    sig() { return SUB.codex + '|' + Object.keys(S.ach).length + '|' + S.lore.length; },
+    sig() { return SUB.codex + '|' + (SUB.achcat || '') + '|' + Object.keys(S.ach).length + '|' + S.lore.length; },
     screen() {
       const mode = SUB.codex, normal = ACHS.filter(a => !a.secret), secret = ACHS.filter(a => a.secret);
       let items = [], cls = 'small';
-      if (mode === 'ach') items = normal.map(a => C(a.icon, a.name, `<div class="ds">${a.desc}</div><div class="ds" style="color:${S.ach[a.id] ? 'var(--good)' : 'var(--dim)'}">${S.ach[a.id] ? 'Earned!' : 'Not earned yet'} · +${BAL.achPct * 100}% to everything</div>`, '', (S.ach[a.id] ? '' : 'locked') + ' k_ach_' + a.id, '', S.ach[a.id] ? '✓' : ''));
+      const cat = ACH_CATS.some(c => c[0] === SUB.achcat) ? SUB.achcat : 'layers', head = mode === 'ach' ? chipNav(ACH_CATS.map(([id, n]) => { const l = normal.filter(a => achCat(a.id) === id); return [id, `${n} ${l.filter(a => S.ach[a.id]).length}/${l.length}`]; }), cat, 'achcat', 'mini') : '';
+      if (mode === 'ach') items = normal.filter(a => achCat(a.id) === cat).map(a => C(a.icon, a.name, `<div class="ds">${a.desc}</div><div class="ds" style="color:${S.ach[a.id] ? 'var(--good)' : 'var(--dim)'}">${S.ach[a.id] ? 'Earned!' : 'Not earned yet'} · +${BAL.achPct * 100}% to everything</div>`, '', (S.ach[a.id] ? '' : 'locked') + ' k_ach_' + a.id, '', S.ach[a.id] ? '✓' : ''));
       if (mode === 'sec') items = secret.map(a => S.ach[a.id] ? C(a.icon, a.name, `<div class="ds">${a.desc}</div><div class="ds" style="color:var(--pink)">Secret found! +${BAL.secretPct * 100}% to everything</div>`, '', 'k_ach_' + a.id, '', '✓') : lockedCard('lock', '???', 'An undiscovered secret. Poke around!'));
       if (mode === 'lore') { items = S.lore.slice().reverse().map(l => C('scroll', `Layer ${l.L}`, `<div class="ds" style="color:var(--text)">${esc(l.text)}</div>`, '', '', '', l.L)); cls = ''; }
-      return { title: 'CODEX', sub: `Each achievement gives +${BAL.achPct * 100}% to everything, each secret +${BAL.secretPct * 100}%.`, right: chipNav([['ach', `ACHIEVEMENTS ${normal.filter(a => S.ach[a.id]).length}/${normal.length}`], ['sec', `SECRETS ${secret.filter(a => S.ach[a.id]).length}/${secret.length}`], ['lore', `LORE ${S.lore.length}`]], mode), items, cls, empty: mode === 'lore' ? 'Boss layers (every 10th) hold fragments of the egg\'s story.' : '' };
+      return { head, title: 'CODEX', sub: `Each achievement gives +${BAL.achPct * 100}% to everything, each secret +${BAL.secretPct * 100}%.`, right: chipNav([['ach', `ACHIEVEMENTS ${normal.filter(a => S.ach[a.id]).length}/${normal.length}`], ['sec', `SECRETS ${secret.filter(a => S.ach[a.id]).length}/${secret.length}`], ['lore', `LORE ${S.lore.length}`]], mode), items, cls, empty: mode === 'lore' ? 'Boss layers (every 10th) hold fragments of the egg\'s story.' : '' };
     },
     update() { },
   },
@@ -489,7 +502,11 @@ function updateHUD() {
   const th = EGG.theme || layerTheme(S.layer), hp = layerHP(S.layer), rem = Math.max(0, hp - S.layerDmg);
   $('#lnL').innerHTML = (th.boss ? `<span class="boss">BOSS</span> ` : '') + `LAYER ${S.layer}`;
   $('#lnA').textContent = (S.challenge ? '★ ' : '') + th.act.toUpperCase();
-  $('#lnN').textContent = th.name;
+  const ln = $('#lnN');
+  if (ln.textContent !== th.name || ln.dataset.w != innerWidth) { // long names (e.g. "Ascended Amethyst Geode") shrink to fit instead of being cut
+    ln.textContent = th.name; ln.dataset.w = innerWidth; ln.style.fontSize = '';
+    for (let fs = parseFloat(getComputedStyle(ln).fontSize); ln.scrollWidth > ln.clientWidth + 1 && fs > 9; fs -= .5) ln.style.fontSize = fs + 'px';
+  }
   $('#hpFill').style.width = (rem / hp * 100).toFixed(2) + '%';
   $('#hpText').textContent = `${fmt(rem)} / ${fmt(hp)}`;
   const bs = S.buffs.map(b => b.id).join(',') + (S.strike > 0 ? 'strike' : '');
