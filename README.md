@@ -1,0 +1,34 @@
+# Shell Shock — The Endless Egg
+
+The game as a mobile-first web app on Vercel, with automatic cloud saves in Vercel Blob.
+
+## Deploy (about 2 minutes)
+
+1. **Import** this repo at [vercel.com/new](https://vercel.com/new) and press **Deploy**. No settings to change.
+2. In the new project open **Storage → Create → Blob**, pick **Private**, and connect it to the project
+   (this adds `BLOB_READ_WRITE_TOKEN` automatically).
+3. **Redeploy** once (Deployments → ⋯ → Redeploy) so the functions pick up the token.
+
+That's it. The game also works before step 2; it just saves on the device only.
+
+## How saving works
+
+- The game saves to the device every 15 seconds, as before.
+- `src/cloud.js` copies that save to Blob about once a minute and whenever the app is closed or hidden.
+- Every player gets a code like `KQ7MP-2XH9D-WZ4RT`. **Settings → Cloud code** shows it; **Load code** moves a save to another device.
+- The save with the most progress always wins, so an old tab left open can't overwrite newer progress.
+- Saves live at `saves/<CODE>.json` in the Blob store. A public store also works (set `BLOB_ACCESS=public` to skip the fallback).
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole game (built from the single-file version + `src/cloud.js`) |
+| `api/save.js`, `api/load.js` | Two tiny functions that write/read a save in Blob |
+| `sw.js`, `manifest.webmanifest`, `*.png` | Install-to-home-screen and offline play |
+| `build-app.py` | Rebuilds `index.html` from a new `ShellShock.html` |
+
+## Mobile
+
+Add it to the home screen (Share → Add to Home Screen on iPhone, or the install prompt on Android).
+It opens full screen in portrait, works offline, and keeps syncing when back online.
