@@ -242,9 +242,12 @@ function fitTree() {
   // phones stack the info panel under the tree: give it the height of the tallest node's info, so the tree keeps one size
   const side = document.querySelector('.treeside');
   if (side && getComputedStyle(side.parentElement).flexDirection === 'column') {
-    const cur = side.innerHTML; side.style.height = 'auto'; let mx = 0;
+    const cur = side.innerHTML; side.style.height = 'auto'; const own = side.offsetHeight; let mx = own;
     for (const n of TREE) { side.innerHTML = treeSideHTML(n.id); mx = Math.max(mx, side.offsetHeight); }
-    side.innerHTML = cur; side.style.height = mx + 'px';
+    side.innerHTML = cur;
+    // never squeeze the tree below its minimum (tiny phones): then only the longest descriptions make it shrink
+    const wrap = side.parentElement, room = wrap.clientHeight - (parseFloat(getComputedStyle(t).minHeight) || 150) - (parseFloat(getComputedStyle(wrap).rowGap) || 8);
+    side.style.height = Math.max(own, Math.min(mx, room)) + 'px';
   } else if (side) side.style.height = '';
   const s = Math.max(26, Math.min(64, t.clientHeight * .17 * .74, t.clientWidth * .25 * .62));
   t.style.setProperty('--ns', Math.floor(s) + 'px'); t.classList.toggle('small', s < 42);
