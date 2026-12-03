@@ -223,18 +223,37 @@ function sizeDetail() {
   if (innerWidth >= 700) { d.style.height = ''; return; }
   d.style.height = 'auto'; let mx = 0;
   T.cards.forEach((c, k) => { d.appendChild(c); mx = Math.max(mx, c.offsetHeight); T.wraps[k].appendChild(c); });
+  // remember the tallest panel per screen and window size, so the tile area (and tile size) stays put as lists change
+  const key = pageKey() + '@' + innerWidth + 'x' + innerHeight;
+  try { const m = JSON.parse(localStorage.getItem('shellshock_detailH') || '{}'); if ((m[key] || 0) > mx) mx = m[key]; else if (mx > (m[key] || 0)) { m[key] = mx; localStorage.setItem('shellshock_detailH', JSON.stringify(m)); } } catch (e) { }
   d.style.height = mx + 'px';
+}
+// the Yolk Tree's info panel for one node (also used to measure the tallest one, so the tree never resizes)
+function treeSideHTML(id) {
+  const n = TREE.find(t => t.id === id), own = S.tree[n.id], av = treeAvail(n);
+  const hid = !own && !av; let side = hid ? `<div class="card locked" style="height:auto;align-items:flex-start">${img('qmark', 'ic')}<div class="info"><div class="nm">???</div><div class="req">Buy the node above it first.</div></div></div>` : `<div class="card" style="height:auto;align-items:flex-start">${img(n.icon === 'monkey' ? 'monkey:0' : n.icon, 'ic')}<div class="info"><div class="nm">${n.name}</div><div class="ds">${n.desc}</div><div class="ds" style="color:var(--gold)">${own ? 'OWNED' : `Cost: ${n.cost} Yolk${n.cost > 1 ? 's' : ''}${av ? '' : ' · unlock the node above it first'}`}</div>${own ? '' : `<div style="margin-top:8px"><button class="btn" data-act="buyT" data-id="${n.id}" ${av && S.yolks >= n.cost ? '' : 'disabled'}>Buy</button></div>`}</div></div>
+        <div class="yolkbar" style="padding:9px 12px"><div class="big" style="font-size:14px">${img('yolk')} ${fmt(S.yolks)}</div><div style="font-size:17px;color:var(--dim)">yolks to spend</div></div>
+        <div class="note mhide">Four branches: <b style="color:var(--gold)">Fists</b> (tapping), <b style="color:var(--gold)">Swarm</b> (monkeys), <b style="color:var(--gold)">Fortune</b> (gold & dust), <b style="color:var(--gold)">Time</b> (idle & automation). Hover or tap a node to inspect it.</div>`;
+  return side;
 }
 // yolk tree: node size follows the space between rows/columns so nodes never touch
 function fitTree() {
   const t = $('#tree'); if (!t) return;
+  // phones stack the info panel under the tree: give it the height of the tallest node's info, so the tree keeps one size
+  const side = document.querySelector('.treeside');
+  if (side && getComputedStyle(side.parentElement).flexDirection === 'column') {
+    const cur = side.innerHTML; side.style.height = 'auto'; let mx = 0;
+    for (const n of TREE) { side.innerHTML = treeSideHTML(n.id); mx = Math.max(mx, side.offsetHeight); }
+    side.innerHTML = cur; side.style.height = mx + 'px';
+  } else if (side) side.style.height = '';
   const s = Math.max(26, Math.min(64, t.clientHeight * .17 * .74, t.clientWidth * .25 * .62));
   t.style.setProperty('--ns', Math.floor(s) + 'px'); t.classList.toggle('small', s < 42);
 }
 // largest tile size so that every tile fits in the grid area
 function fitTiles() {
   const g = $('#tgrid'); if (!g || !TILES) return;
-  const n = TILES.cards.length, W = g.clientWidth - 8, H = g.clientHeight - 8, gap = innerWidth < 700 ? 5 : 7, max = innerWidth < 700 ? 74 : 96;
+  // size tiles for a fixed number of slots on screens whose lists grow and shrink, so tiles don't keep changing size
+  const n = Math.max(TILES.cards.length, { upgrades: 24, monkeys: MONKEYS.length }[curTab()] || 0), W = g.clientWidth - 8, H = g.clientHeight - 8, gap = innerWidth < 700 ? 5 : 7, max = innerWidth < 700 ? 74 : 96;
   let s = max;
   const fits = s => { const cols = Math.max(1, Math.floor((W + gap) / (s + gap))), rows = Math.ceil(n / cols); return rows * (s + gap) - gap <= H; };
   for (; s > 22; s--) if (fits(s)) break;
@@ -430,10 +449,7 @@ const PANELS = {
       t += `</svg>`;
       for (const n of TREE) { const own = S.tree[n.id], av = treeAvail(n); t += `<div class="node${own ? ' own' : av ? (S.yolks >= n.cost ? ' avail' : '') : ' lock'}${selNode === n.id ? ' sel' : ''}" style="left:${n.x * 100}%;top:${n.y * 100}%" data-act="selT" data-id="${n.id}" data-tip="node:${n.id}">${own || av ? img(n.icon === 'monkey' ? 'monkey:0' : n.icon) + `<span class="lbl">${own ? '✓' : fmt(n.cost)}</span>` : img('qmark')}</div>`; }
       t += `</div>`;
-      const n = TREE.find(t => t.id === selNode), own = S.tree[n.id], av = treeAvail(n);
-      const hid = !own && !av, side = hid ? `<div class="card locked" style="height:auto;align-items:flex-start">${img('qmark', 'ic')}<div class="info"><div class="nm">???</div><div class="req">Buy the node above it first.</div></div></div>` : `<div class="card" style="height:auto;align-items:flex-start">${img(n.icon === 'monkey' ? 'monkey:0' : n.icon, 'ic')}<div class="info"><div class="nm">${n.name}</div><div class="ds">${n.desc}</div><div class="ds" style="color:var(--gold)">${own ? 'OWNED' : `Cost: ${n.cost} Yolk${n.cost > 1 ? 's' : ''}${av ? '' : ' · unlock the node above it first'}`}</div>${own ? '' : `<div style="margin-top:8px"><button class="btn" data-act="buyT" data-id="${n.id}" ${av && S.yolks >= n.cost ? '' : 'disabled'}>Buy</button></div>`}</div></div>
-        <div class="yolkbar" style="padding:9px 12px"><div class="big" style="font-size:14px">${img('yolk')} ${fmt(S.yolks)}</div><div style="font-size:17px;color:var(--dim)">yolks to spend</div></div>
-        <div class="note mhide">Four branches: <b style="color:var(--gold)">Fists</b> (tapping), <b style="color:var(--gold)">Swarm</b> (monkeys), <b style="color:var(--gold)">Fortune</b> (gold & dust), <b style="color:var(--gold)">Time</b> (idle & automation). Hover or tap a node to inspect it.</div>`;
+      const side = treeSideHTML(selNode);
       return { free: true, title: 'YOLK TREE', sub: 'Permanent upgrades bought with Yolks.', html: `<div class="treewrap">${t}<div class="treeside">${side}</div></div>` };
     },
     update() { },
