@@ -2,7 +2,7 @@
 1. game/build.py: game/shell.html + game/js/*.js -> game/ShellShock.html (the single-file game)
 2. that file + src/cloud.js + install/offline tags -> index.html (what Vercel serves)
 Usage: python3 build-app.py"""
-import sys, shutil, os, subprocess
+import sys, shutil, os, subprocess, hashlib, json
 here = os.path.dirname(os.path.abspath(__file__))
 subprocess.run([sys.executable, os.path.join(here, 'game', 'build.py')], check=True)
 src = open(os.path.join(here, 'game', 'ShellShock.html')).read()
@@ -19,12 +19,16 @@ head = """<meta name="theme-color" content="#0c0a18">
 <style>html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}</style>
 <script>
 """ + cloud + """
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+__UPDATE__
 </script>
 """
+# every build gets an id; the installed app compares it with /version.json and reloads itself when it changes
+build = hashlib.sha1((src + cloud + open(os.path.join(here, 'src/update.js')).read()).encode()).hexdigest()[:10]
+head = head.replace('__UPDATE__', open(os.path.join(here, 'src/update.js')).read().replace('__BUILD__', build))
+json.dump({'build': build}, open(os.path.join(here, 'version.json'), 'w'))
 marker = '<title>'
 assert src.count(marker) == 1
 out = src.replace(marker, head + marker)
 open(os.path.join(here, 'index.html'), 'w').write(out)
 for f in ['sw.js', 'manifest.webmanifest']: shutil.copy(os.path.join(here, 'src', f), os.path.join(here, f))
-print('index.html', len(out) // 1024, 'KB')
+print('index.html', len(out) // 1024, 'KB', 'build', build)

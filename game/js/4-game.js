@@ -298,7 +298,13 @@ function catchGold() {
   if (r.kind === 'crack') { dealDamage(r.value); boom(EGG.cx, EGG.cy, 12, 14); toast('<b>Crack Attack!</b>The golden monkey headbutts the egg.', 'bomb'); }
   markDirty();
 }
-function spawnChest() { CHEST = { x: EGG.cx + (Math.random() < .5 ? -1 : 1) * EGG.A * rand(1.5, 2.2), y: -10, vy: 0, landed: false, life: 25, open: 0 }; }
+// drop beside the egg but always fully on screen (narrow phones have little room at the sides)
+function spawnChest() {
+  const M = 10, near = EGG.A * 1.12;
+  let side = Math.random() < .5 ? -1 : 1, x = clamp(EGG.cx + side * EGG.A * rand(1.12, 2), M, GAME.W - M);
+  if (Math.abs(x - EGG.cx) < near) { side = -side; x = clamp(EGG.cx + side * EGG.A * rand(1.12, 2), M, GAME.W - M); }
+  CHEST = { x, y: -10, vy: 0, landed: false, life: 25, open: 0 };
+}
 function openChest() {
   if (!CHEST || !CHEST.landed || CHEST.open) return; CHEST.open = 1; CHEST.life = 1.2; S.stats.chests++;
   const v = chestReward(); gainDust(v);

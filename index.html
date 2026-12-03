@@ -115,7 +115,43 @@
   };
 })();
 
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+/* Keeps an installed app (home-screen icon) up to date without reinstalling.
+   Each build has an id; /version.json always holds the newest one. When the app is opened or comes
+   back to the foreground, and every 5 minutes while playing, it checks. If a newer build is live, it
+   saves and reloads: instantly when returning to the app, after a short notice mid-game. */
+(function () {
+  window.__BUILD = '908873cb7b';
+  if (!/^https?:$/.test(location.protocol)) return;
+  let reloading = false;
+  function reload(now) {
+    if (reloading) return; reloading = true;
+    const go = () => { try { if (typeof save === 'function') save(); } catch (e) { } location.reload(); };
+    if (now) return go();
+    try { if (typeof toast === 'function') toast('<b>Update ready!</b>Reloading with the newest version…', 'egg'); } catch (e) { }
+    setTimeout(go, 4000);
+  }
+  async function check(returning) {
+    try {
+      const r = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = await r.json();
+      if (!v.build || v.build === window.__BUILD) return;
+      // never loop: reload at most once per new build in a session (in case a cache still serves the old page)
+      if (sessionStorage.getItem('shellshock_reloaded_for') === v.build) return;
+      sessionStorage.setItem('shellshock_reloaded_for', v.build);
+      reload(returning);
+    } catch (e) { /* offline: try again later */ }
+  }
+  if ('serviceWorker' in navigator) addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => { }); });
+    }).catch(() => { });
+  });
+  addEventListener('load', () => setTimeout(() => check(true), 3000));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(true); });
+  setInterval(() => { if (!document.hidden) check(false); }, 5 * 60e3);
+})();
+
 </script>
 <title>Shell Shock — The Endless Egg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3096,7 +3132,13 @@ function catchGold() {
   if (r.kind === 'crack') { dealDamage(r.value); boom(EGG.cx, EGG.cy, 12, 14); toast('<b>Crack Attack!</b>The golden monkey headbutts the egg.', 'bomb'); }
   markDirty();
 }
-function spawnChest() { CHEST = { x: EGG.cx + (Math.random() < .5 ? -1 : 1) * EGG.A * rand(1.5, 2.2), y: -10, vy: 0, landed: false, life: 25, open: 0 }; }
+// drop beside the egg but always fully on screen (narrow phones have little room at the sides)
+function spawnChest() {
+  const M = 10, near = EGG.A * 1.12;
+  let side = Math.random() < .5 ? -1 : 1, x = clamp(EGG.cx + side * EGG.A * rand(1.12, 2), M, GAME.W - M);
+  if (Math.abs(x - EGG.cx) < near) { side = -side; x = clamp(EGG.cx + side * EGG.A * rand(1.12, 2), M, GAME.W - M); }
+  CHEST = { x, y: -10, vy: 0, landed: false, life: 25, open: 0 };
+}
 function openChest() {
   if (!CHEST || !CHEST.landed || CHEST.open) return; CHEST.open = 1; CHEST.life = 1.2; S.stats.chests++;
   const v = chestReward(); gainDust(v);
