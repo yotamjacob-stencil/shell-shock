@@ -4,6 +4,7 @@
    saves and reloads: instantly when returning to the app, after a short notice mid-game. */
 (function () {
   window.__BUILD = '__BUILD__';
+  window.__APP = { version: '__VERSION__', date: '__DATE__', build: '__BUILD__' };
   if (!/^https?:$/.test(location.protocol)) return;
   let reloading = false;
   function reload(now) {

@@ -728,9 +728,10 @@ function render() {
   drawParts(x, t);
   drawFeaturesFront(x, t);
   drawWeaponShow(x, t);
+  // the weapon swings in just above the tap point so a finger doesn't hide it
   for (const s of SWINGS) {
     const k = s.t / .3, a = k < .35 ? lerp(-1.2, .15, easeOut(k / .35)) : .15;
-    x.save(); x.globalAlpha = k < .7 ? 1 : (1 - k) / .3; x.translate(Math.round(s.x - 9), Math.round(s.y + 10)); x.rotate(a); x.drawImage(s.img, -2, -14); x.restore();
+    x.save(); x.globalAlpha = k < .7 ? 1 : (1 - k) / .3; x.translate(Math.round(s.x - 9), Math.round(s.y - 6)); x.rotate(a); x.drawImage(s.img, -2, -14); x.restore();
   }
   for (const m of METEORS) { x.fillStyle = '#ffffff'; fillCirc(x, m.x, m.y, 2); x.fillStyle = '#ffd34e'; x.fillRect(Math.round(m.x) - 1, Math.round(m.y) - 1, 1, 1); }
   if (GOLD && GOLD_SPR) { const fr = Math.floor(t * 10) % 2; x.fillStyle = 'rgba(255,220,80,.25)'; fillCirc(x, GOLD.x, GOLD.y, 12 + Math.sin(t * 6) * 2); x.drawImage(GOLD_SPR[fr][GOLD.flip], Math.round(GOLD.x - SPR_W / 2), Math.round(GOLD.y - SPR_H / 2)); }

@@ -24,11 +24,20 @@ __UPDATE__
 """
 # every build gets an id; the installed app compares it with /version.json and reloads itself when it changes
 build = hashlib.sha1((src + cloud + open(os.path.join(here, 'src/update.js')).read()).encode()).hexdigest()[:10]
-head = head.replace('__UPDATE__', open(os.path.join(here, 'src/update.js')).read().replace('__BUILD__', build))
-json.dump({'build': build}, open(os.path.join(here, 'version.json'), 'w'))
+# a friendly version number: one more than the last committed release whenever the build changed
+import datetime
+vpath = os.path.join(here, 'version.json')
+try: prev = json.loads(subprocess.run(['git', '-C', here, 'show', 'HEAD:version.json'], capture_output=True, text=True, check=True).stdout)
+except Exception: prev = {}
+if prev.get('build') == build and prev.get('version'): ver, date = prev['version'], prev['date']
+else:
+    n = int(str(prev.get('version', '1.6')).split('.')[-1]) + 1
+    ver, date = f'1.{n}', datetime.datetime.now(datetime.timezone.utc).strftime('%b %-d, %Y')
+head = head.replace('__UPDATE__', open(os.path.join(here, 'src/update.js')).read().replace('__BUILD__', build).replace('__VERSION__', ver).replace('__DATE__', date))
+json.dump({'build': build, 'version': ver, 'date': date}, open(vpath, 'w'))
 marker = '<title>'
 assert src.count(marker) == 1
 out = src.replace(marker, head + marker)
 open(os.path.join(here, 'index.html'), 'w').write(out)
 for f in ['sw.js', 'manifest.webmanifest']: shutil.copy(os.path.join(here, 'src', f), os.path.join(here, f))
-print('index.html', len(out) // 1024, 'KB', 'build', build)
+print('index.html', len(out) // 1024, 'KB', 'version', ver, 'build', build)

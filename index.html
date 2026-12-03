@@ -120,7 +120,8 @@
    back to the foreground, and every 5 minutes while playing, it checks. If a newer build is live, it
    saves and reloads: instantly when returning to the app, after a short notice mid-game. */
 (function () {
-  window.__BUILD = '908873cb7b';
+  window.__BUILD = '184d51d76a';
+  window.__APP = { version: '1.7', date: 'Dec 3, 2026', build: '184d51d76a' };
   if (!/^https?:$/.test(location.protocol)) return;
   let reloading = false;
   function reload(now) {
@@ -456,6 +457,7 @@ summary{cursor:pointer;font-family:var(--pxfont);font-size:9px;color:var(--dim);
 .nlegend em{display:block;font-style:normal;margin-top:1px}
 .ptag{display:inline-block;vertical-align:middle;margin-left:10px;font-size:7px;padding:3px 5px;border:2px solid currentColor;text-shadow:none;line-height:1}
 .ptag.rs{color:var(--gold2)}.ptag.kp{color:var(--cyan)}
+.stitle h2 .ver{margin-left:10px;font-family:var(--body);font-size:17px;letter-spacing:0;color:var(--dim);text-shadow:none;white-space:nowrap;vertical-align:middle}
 #mBody{background:var(--panel)}
 #mInner{max-width:none;height:100%;padding:12px 16px calc(var(--dockH) + 8px)}
 .scr{height:100%;display:flex;flex-direction:column;min-height:0}
@@ -3562,9 +3564,10 @@ function render() {
   drawParts(x, t);
   drawFeaturesFront(x, t);
   drawWeaponShow(x, t);
+  // the weapon swings in just above the tap point so a finger doesn't hide it
   for (const s of SWINGS) {
     const k = s.t / .3, a = k < .35 ? lerp(-1.2, .15, easeOut(k / .35)) : .15;
-    x.save(); x.globalAlpha = k < .7 ? 1 : (1 - k) / .3; x.translate(Math.round(s.x - 9), Math.round(s.y + 10)); x.rotate(a); x.drawImage(s.img, -2, -14); x.restore();
+    x.save(); x.globalAlpha = k < .7 ? 1 : (1 - k) / .3; x.translate(Math.round(s.x - 9), Math.round(s.y - 6)); x.rotate(a); x.drawImage(s.img, -2, -14); x.restore();
   }
   for (const m of METEORS) { x.fillStyle = '#ffffff'; fillCirc(x, m.x, m.y, 2); x.fillStyle = '#ffd34e'; x.fillRect(Math.round(m.x) - 1, Math.round(m.y) - 1, 1, 1); }
   if (GOLD && GOLD_SPR) { const fr = Math.floor(t * 10) % 2; x.fillStyle = 'rgba(255,220,80,.25)'; fillCirc(x, GOLD.x, GOLD.y, 12 + Math.sin(t * 6) * 2); x.drawImage(GOLD_SPR[fr][GOLD.flip], Math.round(GOLD.x - SPR_W / 2), Math.round(GOLD.y - SPR_H / 2)); }
@@ -4561,7 +4564,7 @@ const PANELS = {
         ${window.CLOUD ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" data-act="cloudCode">Cloud code</button><button class="btn sec" data-act="cloudLoad">Load code</button></div>` : ''}
         <div class="note" style="margin-top:10px">Autosaves every 15s${window.CLOUD ? ', and to the cloud every few minutes' : ''}.</div>`;
       else html = `<div class="stats" id="statBox"></div>`;
-      return { free: true, title: 'SETTINGS', sub: '', right: chipNav([['settings', 'SETTINGS'], ['stats', 'STATS']], mode), html };
+      return { free: true, title: 'SETTINGS' + (window.__APP ? `<span class="ver" data-tl="Version ${__APP.version} · ${__APP.date} · build ${__APP.build}">v${__APP.version}</span>` : ''), sub: '', right: chipNav([['settings', 'SETTINGS'], ['stats', 'STATS']], mode), html };
     },
     update() {
       const el = $('#statBox'); if (!el) return; const st = S.stats;

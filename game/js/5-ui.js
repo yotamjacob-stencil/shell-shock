@@ -451,7 +451,7 @@ const PANELS = {
         ${window.CLOUD ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" data-act="cloudCode">Cloud code</button><button class="btn sec" data-act="cloudLoad">Load code</button></div>` : ''}
         <div class="note" style="margin-top:10px">Autosaves every 15s${window.CLOUD ? ', and to the cloud every few minutes' : ''}.</div>`;
       else html = `<div class="stats" id="statBox"></div>`;
-      return { free: true, title: 'SETTINGS', sub: '', right: chipNav([['settings', 'SETTINGS'], ['stats', 'STATS']], mode), html };
+      return { free: true, title: 'SETTINGS' + (window.__APP ? `<span class="ver" data-tl="Version ${__APP.version} · ${__APP.date} · build ${__APP.build}">v${__APP.version}</span>` : ''), sub: '', right: chipNav([['settings', 'SETTINGS'], ['stats', 'STATS']], mode), html };
     },
     update() {
       const el = $('#statBox'); if (!el) return; const st = S.stats;

@@ -14,7 +14,7 @@ Live at https://shell-shock-lake.vercel.app (Vercel project `yotamjacob-7027/she
 | `game/sim/` | Balance simulator: `node game/sim/run.js 100 casual '{}'` (days, strategy, BAL overrides) |
 | `game/tests/` | Browser tests (Playwright + Chrome at `/usr/bin/google-chrome`) |
 | `src/cloud.js` | Cloud save client, inlined into `index.html` |
-| `src/update.js`, `version.json` | Installed apps check `version.json` and reload themselves when a new build is live (no reinstall) |
+| `src/update.js`, `version.json` | Installed apps check `version.json` and reload themselves when a new build is live (no reinstall). `version.json` also holds the version shown in Settings (`v1.N`), bumped by one per pushed build |
 | `api/` | Vercel functions: `save`, `load`, `health` (Vercel Blob, private store) |
 | `index.html`, `sw.js`, `manifest.webmanifest`, `*.png` | What the site serves (built; committed) |
 
