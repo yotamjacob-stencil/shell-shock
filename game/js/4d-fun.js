@@ -15,90 +15,106 @@ const eggCX = () => Math.round(GAME.W / 2);
 /* ---------- damage hooks ---------- */
 // while the awakened egg's shield is up, everything hits it much softer
 const _funDeal = dealDamage;
-dealDamage = function (d, quiet) { if (REGROW) return 0; return _funDeal(d * (AWAKE && AWAKE.ph === 'fight' ? .35 : 1), quiet); };
+dealDamage = function (d, quiet) { if (REGROW) return 0; return _funDeal(d * (AWAKE && AWAKE.ph === 'fight' ? .35 : 1), quiet); }; // the dream bubble muffles every hit
 const _funTapExtras = tapExtras;
 tapExtras = function (dmg, lx, ly, uv) {
   dmg = _funTapExtras(dmg, lx, ly, uv);
   if (DODGE) { DODGE.hits++; dmg *= 3; if (DODGE.hits === DODGE.goal) floatText(EGG.cx, EGG.cy - EGG.B - 8, 'GOT IT!', '#7dff8a', 1.3, -24); }
-  if (AWAKE && AWAKE.ph === 'fight' && Math.random() < .35) floatText(lx, ly - 8, 'BLOCKED', '#6ff3ff', .8, -22);
+  if (AWAKE && AWAKE.ph === 'fight' && Math.random() < .35) floatText(lx, ly - 8, pick(['muffled', 'boing', 'zzz']), '#c8d8ff', .8, -22);
   FUN.look = [lx, ly, GAME.t];
   return dmg;
 };
 
-/* =================== THE EGG WAKES UP =================== */
-const AWAKE_LINES = ['WHO KEEPS POKING ME?!', 'I was having a LOVELY dream.', 'Oh, it\'s ON now.', 'You woke the wrong egg, pal.', 'Shield UP! Ha!', 'Fine. FIGHT ME.'];
-const AWAKE_TAUNTS = ['Missed me!', 'Wrong spot, genius!', 'Is that all you got?', 'Tickles!', 'Nyeh nyeh!'];
-const AWAKE_KO = ['ow... ok... you win...', 'I yield! I YIELD!', 'Tell my yolk I loved it...', 'Nap time. Forever. ...ish.'];
+/* =================== THE EGG WAKES UP (from a nap) =================== */
+// It's groggy, not angry: nightcap, droopy eyelids, yawns. It pulls a dream bubble around itself (damage x0.35)
+// and its snores blow monkeys away. Tap the glowing spots in order to wake it up for real before it dozes off.
+// Tricky bits: spots drift, a wrong tap starts you over, and every few seconds it nods off (spots go dark).
+const AWAKE_LINES = ['Mmmh... five more minutes...', '*yaaawn* ...who\'s there?', 'Shhh... I was napping...', 'Is it morning already?', 'Too early... way too early...'];
+const AWAKE_TICKLE = ['hehe... tickles... zzz', 'Nope... wrong spot... *snore*', 'mmh... start over... zzz', 'Ha... ha... no...'];
+const AWAKE_KO = ['OK OK! I\'M AWAKE!', '*ACHOO!* ...I\'m up, I\'m up!', 'Fine! Coffee! Bring coffee!', 'Who rang the alarm?!'];
 function startAwake() {
-  const n = Math.min(6, 3 + Math.floor(S.maxLayer / 70)), pts = [];
-  for (let k = 0; k < 60 && pts.length < n; k++) {
-    const a = rand(0, TAU), r = Math.sqrt(rand(.05, 1)) * .62, p = [Math.cos(a) * r, Math.sin(a) * r * 1.05 - .05];
-    if (pts.every(q => Math.hypot((q[0] - p[0]) * 1.3, q[1] - p[1]) > .38)) pts.push(p);
+  const n = Math.min(7, 4 + Math.floor(S.maxLayer / 60)), pts = [];
+  // spots go around the face, never on it
+  for (let k = 0; k < 400 && pts.length < n; k++) {
+    const a = rand(0, TAU), r = rand(.42, .8), p = [Math.cos(a) * r, Math.sin(a) * r * 1.02 + .06];
+    if (Math.abs(p[0]) < .62 && p[1] > -.42 && p[1] < .42) continue;
+    if (p[1] < -.58) continue; // the nightcap
+    if (pts.every(q => Math.hypot((q.bx - p[0]) * 1.25, q.by - p[1]) > .34)) pts.push({ bx: p[0], by: p[1], ph: rand(0, TAU), w: rand(.6, 1), amp: rand(.04, .07) });
   }
-  AWAKE = { ph: 'wake', t: 0, pts, idx: 0, left: 8 + n * 1.6, spitT: 2.2, max: 8 + n * 1.6 };
+  const T = 6 + pts.length * 1.25;
+  AWAKE = { ph: 'wake', t: 0, pts, idx: 0, left: T, max: T, snoreT: 2.6, dozeT: rand(2.6, 3.6), doze: 0, blinkT: 1.5, blink: 0, yawnT: .2, yawn: 0, stars: Array.from({ length: 9 }, () => [rand(-1.1, 1.1), rand(-1, 1), rand(0, TAU)]) };
   S.stats.awakes = (S.stats.awakes || 0) + 1;
-  shake(5); SFX.boom(); EGG.sqv += 2;
-  showBanner('THE EGG WOKE UP!', `Tap the glowing spots in order, 1 to ${pts.length}, to break its shield!`);
-  floatText(EGG.cx, EGG.cy - EGG.B - 10, pick(AWAKE_LINES), '#ff5a6e', 1, -14);
-  const m = pickSpeaker(); if (m) setTimeout(() => say(m, pick(['IT\'S ALIVE!!', 'Uh oh. It has EYES now.', 'Nobody told me eggs could get MAD.', 'RUN! ...no wait, BONK!']), 3), 900);
+  SFX.tone(220, .5, 'sine', .05, .6); EGG.sqv += 1.5;
+  showBanner('THE EGG IS WAKING UP...', `Tap the glowing spots in order, 1 to ${pts.length}, before it dozes off. Wrong spot = start over!`);
+  floatText(EGG.cx, EGG.cy - EGG.B * 1.35, pick(AWAKE_LINES), '#bfe0ff', 1, -12);
+  const m = pickSpeaker(); if (m) setTimeout(() => say(m, pick(['Shhh! The egg is waking up!', 'Somebody\'s grumpy before breakfast.', 'Quick! Poke the glowy bits!', 'It wears a NIGHTCAP?! Adorable.']), 3), 1400);
 }
-function awakePos(p) { return [EGG.cx + p[0] * EGG.A, EGG.cy + EGG.bob + p[1] * EGG.B]; }
+function awakePos(p) {
+  const t = GAME.t;
+  return [EGG.cx + (p.bx + Math.cos(t * p.w + p.ph) * p.amp) * EGG.A, EGG.cy + EGG.bob + (p.by + Math.sin(t * p.w * 1.3 + p.ph) * p.amp) * EGG.B];
+}
 function updateAwake(dt) {
   const a = AWAKE; a.t += dt;
-  if (a.ph === 'wake' && a.t > .9) { a.ph = 'fight'; a.t = 0; }
+  if (a.ph === 'wake' && a.t > 1.5) { a.ph = 'fight'; a.t = 0; a.yawn = .01; }
+  // face animation: blinks and yawns
+  if (a.blink > 0) a.blink = Math.max(0, a.blink - dt); else if ((a.blinkT -= dt) <= 0) { a.blinkT = rand(2, 4); a.blink = .5; }
+  if (a.yawn > 0) { a.yawn += dt; if (a.yawn > 1.6) a.yawn = 0; } else if (a.ph === 'fight' && (a.yawnT -= dt) <= 0) { a.yawnT = rand(4.5, 6.5); a.yawn = .01; SFX.tone(180, .6, 'sine', .04, .7); }
   if (a.ph === 'fight') {
     a.left -= dt;
-    // it fights back: spits yolk at a monkey and knocks it flying
-    if ((a.spitT -= dt) <= 0) {
-      a.spitT = rand(2.2, 3.6);
+    // it nods off now and then: spots go dark and can't be tapped
+    if (a.doze > 0) { a.doze -= dt; if (a.doze <= 0) floatText(EGG.cx, EGG.cy - EGG.B * 1.35, pick(['*snort* huh?', 'I\'m awake! ...mostly.', 'wha—']), '#bfe0ff', .8, -12); }
+    else if ((a.dozeT -= dt) <= 0) { a.dozeT = rand(2.8, 4.2); a.doze = .9; spawn({ type: 'zz', x: EGG.cx + EGG.A * .5, y: EGG.cy - EGG.B * .6, vx: 6, vy: -10, life: 1.4, max: 1.4, c: '#ffffff' }); }
+    // snores blow a monkey away
+    if ((a.snoreT -= dt) <= 0) {
+      a.snoreT = rand(2.8, 4.2);
       const targets = SWARM.filter(m => m.st === 'orbit' && !m.ghost && m.z > -.2);
-      if (targets.length) {
-        const m = pick(targets); a.blob = { x: EGG.cx, y: EGG.cy + EGG.bob - EGG.B * .2, m, t: 0, sx: EGG.cx, sy: EGG.cy + EGG.bob - EGG.B * .2 };
-        SFX.tone(160, .2, 'square', .05, 2); EGG.sqv -= 1.2;
-      }
+      if (targets.length) { const m = pick(targets), sx = EGG.cx, sy = EGG.cy + EGG.bob + EGG.B * .18; a.snore = { x: sx, y: sy, sx, sy, m, t: 0 }; SFX.tone(110, .35, 'sawtooth', .03, .8); }
     }
-    if (a.left <= 0) { a.ph = 'sleep'; a.t = 0; floatText(EGG.cx, EGG.cy - EGG.B - 10, pick(['Too slow! *yawn*', 'Boring. Back to sleep.', 'Zzz... losers...']), '#bfe0ff', 1, -14); toast('<b>The egg went back to sleep.</b>Its shield is down. Next time, tap the spots faster!', 'egg'); }
+    if (a.left <= 0) { a.ph = 'sleep'; a.t = 0; a.snore = null; floatText(EGG.cx, EGG.cy - EGG.B * 1.35, pick(['Zzz... nice try...', 'Back to bed... zzz', 'Wake me next year...']), '#bfe0ff', 1, -12); toast('<b>The egg fell back asleep.</b>Tap the spots faster next time, and watch out when it nods off.', 'zzz'); }
   }
-  if (a.blob) {
-    const b = a.blob; b.t += dt / .45; const k = Math.min(1, b.t);
-    b.x = lerp(b.sx, b.m.x, k); b.y = lerp(b.sy, b.m.y, k) - Math.sin(k * Math.PI) * 14;
-    if (!lowFx() && Math.random() < .6) spawn({ x: b.x, y: b.y, vx: rand(-8, 8), vy: rand(-4, 8), g: 60, life: .4, c: pick(['#ffd34e', '#ffb02e']) });
+  if (a.snore) {
+    const s = a.snore; s.t += dt / .6; const k = Math.min(1, s.t);
+    s.x = lerp(s.sx, s.m.x, k); s.y = lerp(s.sy, s.m.y, k) - Math.sin(k * Math.PI) * 10;
     if (k >= 1) {
-      a.blob = null; burstShards(b.m.x, b.m.y, 6, ['#ffd34e', '#ffb02e', '#ffffff'], 50);
-      if (b.m.st === 'orbit') { tossMonkey(b.m, (b.m.x < EGG.cx ? -1 : 1) * rand(120, 200), -rand(80, 160), true); if (!b.m.mini) say(b.m, pick(['YOLK IN MY EYE!', 'It SPAT on me!', '#@$%, that\'s warm!', 'Ew ew EW!']), 2); }
+      a.snore = null; for (let i = 0; i < 6; i++) spawn({ type: 'zz', x: s.m.x, y: s.m.y, vx: rand(-20, 20), vy: rand(-25, -5), life: .8, max: .8, c: '#e8f0ff' });
+      if (s.m.st === 'orbit') { tossMonkey(s.m, (s.m.x < EGG.cx ? -1 : 1) * rand(110, 180), -rand(70, 140), true); if (!s.m.mini) say(s.m, pick(['Ugh! Morning breath!', 'It SNORED me off!', 'So loud! So #@$% loud!', 'Whoa, that\'s a big snore!']), 2); }
     }
   }
-  if (a.ph === 'ko' && a.t > 2.4) AWAKE = null;
-  if (a.ph === 'sleep' && a.t > 1.6) AWAKE = null;
+  if (a.ph === 'ko' && a.t > 2.8) AWAKE = null;
+  if (a.ph === 'sleep' && a.t > 2) AWAKE = null;
 }
 function tapAwake(lx, ly) {
   const a = AWAKE; if (!a || a.ph !== 'fight') return false;
-  const R = Math.max(8, EGG.A * .22);
+  const R = Math.max(7, EGG.A * .18);
   for (let i = 0; i < a.pts.length; i++) {
     if (i < a.idx) continue;
     const [px, py] = awakePos(a.pts[i]); if (Math.hypot(px - lx, py - ly) > R) continue;
+    if (a.doze > 0) { floatText(px, py - 6, 'zzz', '#bfe0ff', .7, -16); return true; } // asleep: spots don't count
     if (i === a.idx) {
-      a.idx++; SFX.tone(500 + a.idx * 120, .1, 'square', .05); glitter(px, py, 8, 5, ['#6ff3ff', '#ffffff', '#ffd34e']);
-      spawn({ type: 'ring', x: px, y: py, life: .3, max: .3, s: 10, c: '#6ff3ff' }); EGG.sqv += 1;
+      a.idx++; SFX.tone(520 + a.idx * 110, .09, 'triangle', .05); glitter(px, py, 10, 6, ['#ffe9a0', '#ffffff', '#ffd34e']);
+      spawn({ type: 'ring', x: px, y: py, life: .35, max: .35, s: 11, c: '#ffe9a0' }); EGG.sqv += .8; a.blink = .3;
       if (a.idx >= a.pts.length) awakeKO();
     } else {
-      a.left = Math.max(.5, a.left - 1.5); SFX.ouch(); shake(2);
-      floatText(px, py - 8, `#${a.idx + 1} first!`, '#ff5a6e', .9, -20); floatText(EGG.cx, EGG.cy - EGG.B - 10, pick(AWAKE_TAUNTS), '#ff5a6e', .9, -14);
+      a.idx = 0; a.left = Math.max(.5, a.left - .8); SFX.ouch(); EGG.sqv -= .8;
+      floatText(px, py - 8, 'start over!', '#ff9aa2', .9, -18); floatText(EGG.cx, EGG.cy - EGG.B * 1.35, pick(AWAKE_TICKLE), '#bfe0ff', .9, -12);
     }
     return true;
   }
   return false;
 }
 function awakeKO() {
-  const a = AWAKE; a.ph = 'ko'; a.t = 0; a.blob = null;
-  const dmg = capHP(S.layer % 10 === 0 ? .06 : .15, 25), v = chestReward() * 1.5;
+  const a = AWAKE; a.ph = 'ko'; a.t = 0; a.snore = null;
+  const dmg = capHP(S.layer % 10 === 0 ? .07 : .17, 28), v = chestReward() * 2;
   _funDeal(dmg); gainDust(v); S.stats.eggKOs = (S.stats.eggKOs || 0) + 1;
-  flash(.5); shake(7); SFX.brk(); boom(EGG.cx, EGG.cy, 14, 18); glitter(EGG.cx, EGG.cy, 40, EGG.B * 1.1, ['#6ff3ff', '#ffffff', '#ffd34e']);
-  spawn({ type: 'ring', x: EGG.cx, y: EGG.cy, life: .6, max: .6, s: EGG.B * 1.9, c: '#6ff3ff' });
-  floatText(EGG.cx, EGG.cy - EGG.B - 10, pick(AWAKE_KO), '#ffd34e', 1, -14);
+  flash(.4); shake(6); SFX.brk(); setTimeout(() => SFX.gold(), 120);
+  // the dream bubble pops
+  for (let i = 0; i < 36; i++) { const an = i / 36 * TAU; spawn({ type: 'ring', x: EGG.cx + Math.cos(an) * EGG.A * 1.15, y: EGG.cy + Math.sin(an) * EGG.B * 1.1, life: rand(.3, .6), max: .6, s: rand(2, 4), c: '#d8e8ff' }); }
+  spawn({ type: 'ring', x: EGG.cx, y: EGG.cy, life: .6, max: .6, s: EGG.B * 1.9, c: '#ffffff' });
+  glitter(EGG.cx, EGG.cy, 46, EGG.B * 1.15, ['#ffe9a0', '#ffffff', '#ffd34e', '#bfe0ff']);
+  floatText(EGG.cx, EGG.cy - EGG.B * 1.35, pick(AWAKE_KO), '#ffd34e', 1, -12);
   floatText(EGG.cx, EGG.cy, '+' + fmt(v), '#ffd34e', 1.6, -30);
-  showBanner('K.O.!', `Shield shattered: ${fmt(dmg * D.dustMul)} damage and +${fmt(v)} dust`);
-  const m = pickSpeaker(); if (m) setTimeout(() => say(m, pick(['FLAWLESS VICTORY!', 'Who\'s the egg now?! ...still you.', 'And STAY down!', 'Did you see that combo?!']), 3), 700);
+  showBanner('WIDE AWAKE!', `Dream bubble popped: ${fmt(dmg * D.dustMul)} damage and +${fmt(v)} dust`);
+  const m = pickSpeaker(); if (m) setTimeout(() => say(m, pick(['GOOD MORNING, EGG!', 'Rise and SHINE!', 'Look who\'s up!', 'Best alarm clock ever: me.']), 3), 800);
 }
 
 /* =================== THE DODGY EGG =================== */
@@ -458,41 +474,138 @@ function drawFlyby(x, f, t) {
   }
   if (f.k === 'ufo') { const g = .5 + .5 * Math.sin(t * 8); x.fillStyle = '#9aa4b8'; x.fillRect(X - 6, Y, 13, 2); x.fillStyle = '#6ff3ff'; x.fillRect(X - 2, Y - 3, 5, 3); x.fillStyle = g > .5 ? '#ffd34e' : '#ff5a6e'; x.fillRect(X - 5, Y + 2, 1, 1); x.fillRect(X, Y + 2, 1, 1); x.fillRect(X + 5, Y + 2, 1, 1); if (f.paused && !f.tapped) { x.globalAlpha = .18; x.fillStyle = '#7dff8a'; x.beginPath(); x.moveTo(X - 3, Y + 2); x.lineTo(X + 4, Y + 2); x.lineTo(X + 12, BG.groundY); x.lineTo(X - 11, BG.groundY); x.fill(); x.globalAlpha = 1; } }
 }
-function drawFunEgg(x, t) {
-  // eyes on the awakened egg (and a smug face while it dodges), sized to the egg
-  const a = AWAKE;
-  if (a || DODGE) {
-    const ew = Math.max(5, Math.round(EGG.A * .2)) | 1, eh0 = Math.max(4, Math.round(EGG.A * .16)), ps = Math.max(2, Math.round(ew * .38));
-    const ey = Math.round(EGG.cy + EGG.bob - EGG.B * .16), dx = Math.round(EGG.A * .3), look = FUN.look && GAME.t - FUN.look[2] < 2 ? FUN.look : null;
-    for (const s of [-1, 1]) {
-      const ex = EGG.cx + s * dx, hw = ew >> 1;
-      if (a && a.ph === 'ko') { x.fillStyle = '#120a20'; for (let k = -hw; k <= hw; k++) { x.fillRect(ex + k - 1, ey + k - 1, 2, 2); x.fillRect(ex + k - 1, ey - k - 1, 2, 2); } continue; }
-      const open = a ? (a.ph === 'wake' ? Math.min(1, a.t / .6) : a.ph === 'sleep' ? Math.max(0, 1 - a.t / .8) : 1) : (DODGE ? .55 : 1), h = Math.max(1, Math.round(eh0 * open));
-      x.fillStyle = '#120a20'; x.fillRect(ex - hw - 1, ey - (h >> 1) - 1, ew + 2, h + 2); x.fillStyle = '#ffffff'; x.fillRect(ex - hw, ey - (h >> 1), ew, h);
-      if (h > 1) {
-        let px = 0, py = 0; if (look) { px = clamp(Math.round((look[0] - ex) / 10), -1, 1) * Math.max(1, hw - ps + 1); py = clamp(Math.round((look[1] - ey) / 10), -1, 1) * Math.max(0, (h - ps) >> 1); }
-        x.fillStyle = a ? '#ff2a4a' : '#120a20'; x.fillRect(ex + px - (ps >> 1), ey + py - (ps >> 1), ps, Math.min(ps, h));
-      }
-      if (a && a.ph === 'fight') { x.fillStyle = '#120a20'; const bw = ew + 2; for (let k = 0; k < bw; k++) { const by = ey - (h >> 1) - 3 - Math.round((s > 0 ? k : bw - 1 - k) * .45); x.fillRect(ex - hw - 1 + k, by, 1, 2); } }
+// ---- sleepy-egg drawing: everything in whole pixels so it reads clearly ----
+const FACE_INK = '#2a1838';
+function pxEllipse(x, cx, cy, rx, ry, col) { x.fillStyle = col; for (let dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) { const w = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) * (dy / ry)))); if (w > 0 || Math.abs(dy) < ry) x.fillRect(Math.round(cx - w), Math.round(cy + dy), w * 2 + 1, 1); } }
+function pxPoly(x, pts, colFn) {
+  const ys = pts.map(p => p[1]), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+  for (let y = y0; y <= y1; y++) {
+    const xs = [];
+    for (let i = 0; i < pts.length; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length]; if ((ay <= y + .5 && by > y + .5) || (by <= y + .5 && ay > y + .5)) xs.push(ax + (y + .5 - ay) / (by - ay) * (bx - ax)); }
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i + 1 < xs.length; i += 2) for (let X = Math.round(xs[i]); X < Math.round(xs[i + 1]); X++) { const c = colFn(X, y, y0, y1); if (c) { x.fillStyle = c; x.fillRect(X, y, 1, 1); } }
+  }
+}
+function drawZ(x, X, Y, s, col) { X = Math.round(X); Y = Math.round(Y); s = Math.max(3, Math.round(s)); for (const [c, o] of [[FACE_INK, 1], [col, 0]]) { x.fillStyle = c; x.fillRect(X - o, Y - o, s + 2 * o, 1 + 2 * o); x.fillRect(X - o, Y + s - 1 - o, s + 2 * o, 1 + 2 * o); for (let i = 0; i < s; i++) x.fillRect(X + s - 1 - i - o, Y + i - o, 1 + 2 * o, 1 + 2 * o); } }
+function drawNightcap(x, t, fade) {
+  const A = EGG.A, B = EGG.B, cx = EGG.cx, cy = EGG.cy + EGG.bob, sway = Math.sin(t * 1.4) * .05;
+  const P = (u, v) => [cx + u * A, cy + v * B];
+  const pts = [P(-.7, -.6), P(-.5, -.86), P(-.14, -1.04), P(.28, -1.08), P(.62, -1.0), P(.9 + sway, -.84), P(1.08 + sway, -.6), P(1.0 + sway, -.56), P(.86 + sway, -.7), P(.66, -.76), P(.7, -.6)];
+  const base = cy - B * .6, stripe = Math.max(3, Math.round(A * .12));
+  x.globalAlpha = fade;
+  pxPoly(x, pts, (X, Y) => {
+    if (Y >= base - Math.max(2, Math.round(B * .07)) && Math.abs(X - cx) <= A * .74) return null; // brim drawn separately
+    return Math.floor((X - Y * .6) / stripe) % 2 ? '#5a6ae0' : '#8ea0ff';
+  });
+  // fluffy brim following the crown
+  const bw = Math.round(A * .74), bh = Math.max(3, Math.round(B * .09));
+  for (let i = -bw; i <= bw; i++) { const u = i / A, h = bh + (Math.sin(i * 1.3) > .4 ? 1 : 0), y = Math.round(base - h + Math.abs(u) * B * .06); x.fillStyle = FACE_INK; x.fillRect(cx + i, y - 1, 1, h + 2); }
+  for (let i = -bw + 1; i < bw; i++) { const u = i / A, h = bh + (Math.sin(i * 1.3) > .4 ? 1 : 0), y = Math.round(base - h + Math.abs(u) * B * .06); x.fillStyle = (i + Math.round(t * 2)) % 5 ? '#ffffff' : '#dfe6ff'; x.fillRect(cx + i, y, 1, h); }
+  const [px, py] = P(1.05 + sway, -.55), pr = Math.max(3, Math.round(A * .1));
+  x.fillStyle = FACE_INK; fillCirc(x, px, py, pr + 1); x.fillStyle = '#ffffff'; fillCirc(x, px, py, pr); x.fillStyle = '#dfe6ff'; fillCirc(x, px + 1, py + 1, Math.max(1, pr - 2));
+  x.globalAlpha = 1;
+}
+function drawSleepyEye(x, ex, ey, rx, ry, close, look, ko, t, side, lid) {
+  ex = Math.round(ex); ey = Math.round(ey);
+  if (ko) { // dizzy swirl
+    pxEllipse(x, ex, ey, rx + 1, ry + 1, FACE_INK); pxEllipse(x, ex, ey, rx, ry, '#ffffff'); x.fillStyle = FACE_INK;
+    for (let k = 0; k < 40; k++) { const an = k * .5 + t * 8 * side, r = k / 40 * Math.min(rx, ry) * .95; x.fillRect(Math.round(ex + Math.cos(an) * r * rx / Math.min(rx, ry)), Math.round(ey + Math.sin(an) * r), 1, 1); }
+    return;
+  }
+  const lidY = ey - ry + 2 * ry * close; // everything above the lid line is eyelid
+  for (let dy = -Math.ceil(ry) - 1; dy <= Math.ceil(ry) + 1; dy++) for (let dx = -Math.ceil(rx) - 1; dx <= Math.ceil(rx) + 1; dx++) {
+    const e = (dx / (rx + .5)) ** 2 + (dy / (ry + .5)) ** 2, X = ex + dx, Y = ey + dy;
+    if (e > 1.28) continue;
+    const sag = (1 - (dx / rx) ** 2) * ry * .22, lineY = lidY + sag;
+    let c;
+    if (e > 1) c = FACE_INK; // outline
+    else if (Y < lineY - .5) c = lid;
+    else if (Y < lineY + .9) c = FACE_INK; // lid edge
+    else {
+      c = '#ffffff';
+      const ix = ex + look[0] * rx * .3, iy = ey + ry * .25 + look[1] * ry * .2, ir = ry * .78;
+      const d = Math.hypot(X - ix, Y - iy);
+      if (d <= ir) c = d <= ir * .55 ? '#120a20' : '#4a3a7a';
+      if (Math.round(X - (ix - ir * .35)) === 0 && Math.round(Y - (iy - ir * .35)) === 0) c = '#ffffff';
     }
-    const mx = EGG.cx, my = ey + eh0 + 3, mw = Math.max(4, Math.round(EGG.A * .2));
-    x.fillStyle = '#120a20';
-    if (a && a.ph === 'fight') { x.fillRect(mx - mw, my + 1, mw * 2 + 1, 2); x.fillRect(mx - mw - 1, my + 3, 2, 2); x.fillRect(mx + mw, my + 3, 2, 2); }
-    else if (a && a.ph === 'ko') { x.fillRect(mx - 2, my, 5, 4); x.fillStyle = '#ff7aa0'; x.fillRect(mx - 1, my + 3, 3, 3); }
-    else if (DODGE) { x.fillRect(mx - mw, my + 2, mw * 2 + 1, 2); x.fillRect(mx - mw - 2, my, 2, 2); x.fillRect(mx + mw + 1, my, 2, 2); }
+    x.fillStyle = c; x.fillRect(X, Y, 1, 1);
   }
-  if (a && a.ph === 'fight') {
-    // shield bubble + the numbered weak points
-    x.globalAlpha = .3 + .15 * Math.sin(t * 6); x.strokeStyle = '#6ff3ff'; x.lineWidth = 1; for (const g of [1.16, 1.2]) { x.beginPath(); x.ellipse(EGG.cx, EGG.cy + EGG.bob, EGG.A * g, EGG.B * g * .96, 0, 0, TAU); x.stroke(); } x.globalAlpha = 1;
-    a.pts.forEach((p, i) => {
-      if (i < a.idx) return; const [px, py] = awakePos(p), r = Math.max(5, Math.round(EGG.A * .15)), next = i === a.idx;
-      x.globalAlpha = next ? .85 + .15 * Math.sin(t * 10) : .7; x.fillStyle = '#120a20'; fillCirc(x, px, py, r + 2); x.fillStyle = next ? '#6ff3ff' : '#4a8ac0'; fillCirc(x, px, py, r + 1); x.fillStyle = next ? '#0a3a5a' : '#14243a'; fillCirc(x, px, py, r - 1); x.globalAlpha = 1;
-    });
-    if (a.blob) { x.fillStyle = '#120a20'; fillCirc(x, a.blob.x, a.blob.y, 3); x.fillStyle = '#ffb02e'; fillCirc(x, a.blob.x, a.blob.y, 2); x.fillStyle = '#fff6b0'; x.fillRect(Math.round(a.blob.x) - 1, Math.round(a.blob.y) - 1, 1, 1); }
-    const w = Math.round(EGG.A * 1.6), bx = EGG.cx - w / 2, by = Math.round(EGG.cy + EGG.bob + EGG.B + 4);
-    x.fillStyle = '#120a20'; x.fillRect(bx - 1, by - 1, w + 2, 4); x.fillStyle = a.left / a.max < .3 ? '#ff5a6e' : '#6ff3ff'; x.fillRect(bx, by, Math.round(w * Math.max(0, a.left / a.max)), 2);
+  // sleepy lashes at the outer corner and soft bags underneath
+  x.fillStyle = FACE_INK; const ly = Math.round(lidY + 1), ox = ex + side * Math.round(rx);
+  x.fillRect(ox, ly, side, 1); x.fillRect(ox + side, ly + 1, side, 1);
+  x.globalAlpha = .35; x.fillStyle = FACE_INK; for (let dx = -Math.round(rx * .55); dx <= Math.round(rx * .55); dx++) x.fillRect(ex + dx, ey + Math.round(ry) + 2 + (Math.abs(dx) > rx * .35 ? -1 : 0), 1, 1); x.globalAlpha = 1;
+}
+function drawAwakeFace(x, t) {
+  const a = AWAKE, A = EGG.A, B = EGG.B, cx = EGG.cx, cy = EGG.cy + EGG.bob, lid = EGG.ramps ? EGG.ramps[0].hex[3] : '#d0c0a0';
+  const rx = Math.max(4, A * .14), ry = Math.max(3, A * .11), ey = cy - B * .1, dx = A * .32;
+  const yawnK = a.yawn > 0 ? Math.sin(Math.min(1, a.yawn / 1.6) * Math.PI) : 0;
+  let close = .55;
+  if (a.ph === 'wake') close = a.t < .9 ? 1 : 1 - .45 * Math.min(1, (a.t - .9) / .5);
+  if (a.ph === 'sleep') close = .55 + .45 * Math.min(1, a.t / .8);
+  if (a.ph === 'fight') { if (a.doze > 0) close = 1; else if (a.blink > 0) close = Math.max(close, Math.sin(Math.min(1, (.5 - a.blink) / .5) * Math.PI)); if (yawnK > .3) close = 1; }
+  const look = FUN.look && GAME.t - FUN.look[2] < 2 ? [clamp((FUN.look[0] - cx) / (A * .8), -1, 1), clamp((FUN.look[1] - ey) / (B * .8), -1, 1)] : [Math.sin(t * .7) * .4, .3];
+  const ko = a.ph === 'ko';
+  // rosy cheeks
+  x.globalAlpha = .45; for (const s of [-1, 1]) pxEllipse(x, cx + s * (dx + rx * .45), ey + ry + B * .07, Math.max(2, rx * .6), Math.max(1.5, ry * .45), '#ff7aa0'); x.globalAlpha = 1;
+  for (const s of [-1, 1]) drawSleepyEye(x, cx + s * dx, ey, rx, ry, close, look, ko, t, s, lid);
+  // happy tear while yawning
+  if (yawnK > .5) { x.fillStyle = '#8fd8ff'; x.fillRect(Math.round(cx + dx + rx), Math.round(ey + ry * .4), 1, 2); }
+  // mouth
+  const my = Math.round(cy + B * .2), mx = Math.round(cx);
+  if (ko) { pxEllipse(x, mx, my + 1, Math.max(3, A * .07) + 1, Math.max(3, A * .08) + 1, FACE_INK); pxEllipse(x, mx, my + 1, Math.max(3, A * .07), Math.max(3, A * .08), '#5a1830'); pxEllipse(x, mx + 2, my + Math.max(3, A * .08) + 1, 2, 2, '#ff7aa0'); }
+  else if (yawnK > .05) { const yr = Math.max(2, A * .1 * yawnK), yh = Math.max(2, A * .13 * yawnK); pxEllipse(x, mx, my + yh * .3, yr + 1, yh + 1, FACE_INK); pxEllipse(x, mx, my + yh * .3, yr, yh, '#5a1830'); pxEllipse(x, mx, my + yh * .8, yr * .7, yh * .35, '#ff7aa0'); }
+  else { x.fillStyle = FACE_INK; const w = Math.max(2, Math.round(A * .06)); for (let i = -w; i <= w; i++) x.fillRect(mx + i, my + (Math.abs(i) === w ? -1 : 0), 1, 1); }
+  // snot bubble while it's still asleep
+  if (a.ph === 'wake' || a.ph === 'sleep') {
+    const k = a.ph === 'wake' ? (a.t < .85 ? 1 : 0) : Math.min(1, a.t / 1.2), br = (2 + Math.sin(t * 3) * 1.2 + 2) * k * Math.max(1, A / 60);
+    if (br > .5) { const bx = mx + Math.round(A * .1), by = my - 2; x.globalAlpha = .55; pxEllipse(x, bx, by, br, br, '#cfeaff'); x.globalAlpha = 1; x.fillStyle = '#ffffff'; ringCirc(x, bx, by, br); x.fillRect(Math.round(bx - br * .4), Math.round(by - br * .4), 1, 1); }
+    if (a.ph === 'wake' && a.t > .85 && a.t < .9 + 1 / 60 && !a.popped) { a.popped = 1; SFX.tone(1200, .05, 'square', .04); for (let i = 0; i < 6; i++) spawn({ x: mx + A * .1, y: my - 2, vx: rand(-30, 30), vy: rand(-30, 10), g: 80, life: .4, c: '#cfeaff' }); }
   }
-  if (DODGE) { const d = DODGE, w = Math.round(EGG.A * 1.6), bx = eggCX() - w / 2, by = Math.round(BG.groundY + 6); x.fillStyle = '#120a20'; x.fillRect(bx - 1, by - 1, w + 2, 4); x.fillStyle = '#ff9af0'; x.fillRect(bx, by, Math.round(w * Math.min(1, d.hits / d.goal)), 2); }
+  // Z's drift up while it sleeps or dozes
+  if ((a.ph !== 'fight' || a.doze > 0) && !ko && Math.random() < .06) spawn({ type: 'zz', x: cx + A * .55, y: cy - B * .7, vx: rand(4, 9), vy: -rand(8, 13), life: 1.6, max: 1.6, c: '#ffffff' });
+  // KO: little stars circle the nightcap
+  if (ko) for (let i = 0; i < 3; i++) { const an = t * 4 + i * TAU / 3, sx = Math.round(cx + Math.cos(an) * A * .55), sy = Math.round(cy - B * .78 + Math.sin(an) * B * .1); x.fillStyle = FACE_INK; x.fillRect(sx - 2, sy - 1, 5, 3); x.fillRect(sx - 1, sy - 2, 3, 5); x.fillStyle = '#ffe04a'; x.fillRect(sx - 1, sy, 3, 1); x.fillRect(sx, sy - 1, 1, 3); }
+}
+function drawDreamBubble(x, t, a) {
+  const A = EGG.A, B = EGG.B, cx = EGG.cx, cy = EGG.cy + EGG.bob, br = 1 + Math.sin(t * 2.2) * .02, rx = A * 1.2 * br, ry = B * 1.13 * br, dim = a.doze > 0 ? 1.4 : 1;
+  x.globalAlpha = .1 * dim; pxEllipse(x, cx, cy, rx, ry, '#c8d8ff'); x.globalAlpha = 1;
+  x.globalAlpha = .55 * dim; x.strokeStyle = '#e8f0ff'; x.lineWidth = 1; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, TAU); x.stroke(); x.globalAlpha = 1;
+  x.globalAlpha = .7; x.strokeStyle = '#ffffff'; x.beginPath(); x.ellipse(cx, cy, rx - 3, ry - 3, 0, Math.PI * 1.08, Math.PI * 1.38); x.stroke(); x.globalAlpha = 1;
+  for (const [u, v, ph] of a.stars) { const k = .5 + .5 * Math.sin(t * 3 + ph); if (k < .35 || Math.abs(u) < .9 && Math.abs(v) < .9 && (u * u + v * v) < .85) continue; x.globalAlpha = k * .9; x.fillStyle = '#ffffff'; const X = Math.round(cx + u * rx * .95), Y = Math.round(cy + v * ry * .95); x.fillRect(X, Y - 1, 1, 3); x.fillRect(X - 1, Y, 3, 1); } x.globalAlpha = 1;
+}
+function drawAwakeSpots(x, t, a) {
+  a.pts.forEach((p, i) => {
+    if (i < a.idx) return;
+    const [px, py] = awakePos(p), r = Math.max(5, Math.round(EGG.A * .14)), next = i === a.idx, dz = a.doze > 0;
+    const glow = dz ? .25 : next ? .9 + .1 * Math.sin(t * 9) : .7;
+    x.globalAlpha = glow;
+    if (next && !dz) { x.globalAlpha = .3; x.fillStyle = '#fff3b0'; fillCirc(x, px, py, r + 3 + Math.sin(t * 9)); x.globalAlpha = glow; }
+    x.fillStyle = FACE_INK; fillCirc(x, px, py, r + 1);
+    x.fillStyle = dz ? '#5a5a7a' : next ? '#ffd34e' : '#c8a040'; fillCirc(x, px, py, r);
+    x.fillStyle = dz ? '#3a3a50' : next ? '#fff3b0' : '#e8d080'; fillCirc(x, px - 1, py - 1, r - 2);
+    x.globalAlpha = 1;
+  });
+}
+function drawFunEgg(x, t) {
+  const a = AWAKE;
+  if (a) {
+    if (a.ph === 'fight') drawDreamBubble(x, t, a);
+    drawAwakeFace(x, t);
+    drawNightcap(x, t, a.ph === 'ko' ? Math.max(0, 1 - Math.max(0, a.t - 2) / .8) : a.ph === 'sleep' ? 1 : 1);
+    if (a.ph === 'fight') drawAwakeSpots(x, t, a);
+    if (a.snore) { const s = a.snore, k = Math.min(1, s.t); drawZ(x, s.x - 3, s.y - 3, 4 + k * 4, '#ffffff'); }
+    if (a.ph === 'fight') { // sleep meter: the moon fills toward sleep
+      const w = Math.round(EGG.A * 1.6), bx = EGG.cx - w / 2, by = Math.round(EGG.cy + EGG.bob + EGG.B + 5), k = Math.max(0, a.left / a.max);
+      x.fillStyle = FACE_INK; x.fillRect(bx - 1, by - 1, w + 2, 5); x.fillStyle = '#2a2450'; x.fillRect(bx, by, w, 3); x.fillStyle = k < .3 ? '#ff9aa2' : '#ffd34e'; x.fillRect(bx, by, Math.round(w * k), 3);
+      for (let i = 0; i < a.pts.length; i++) { x.fillStyle = i < a.idx ? '#ffd34e' : '#4a4a6a'; x.fillRect(Math.round(EGG.cx - a.pts.length * 3 + i * 6), by + 5, 4, 2); }
+    }
+  }
+  if (DODGE) { // smug face while it hops
+    const ew = Math.max(5, Math.round(EGG.A * .2)) | 1, eh = Math.max(3, Math.round(EGG.A * .09)), ey = Math.round(EGG.cy + EGG.bob - EGG.B * .16), dx = Math.round(EGG.A * .3);
+    for (const s of [-1, 1]) { const ex = EGG.cx + s * dx, hw = ew >> 1; x.fillStyle = FACE_INK; x.fillRect(ex - hw - 1, ey - 1, ew + 2, eh + 2); x.fillStyle = '#ffffff'; x.fillRect(ex - hw, ey, ew, eh); x.fillStyle = FACE_INK; x.fillRect(ex - 1 + s, ey + eh - 2, 2, 2); }
+    const mx = EGG.cx, my = ey + eh + 4, mw = Math.max(4, Math.round(EGG.A * .2)); x.fillStyle = FACE_INK; x.fillRect(mx - mw, my + 2, mw * 2 + 1, 2); x.fillRect(mx - mw - 2, my, 2, 2); x.fillRect(mx + mw + 1, my, 2, 2);
+    const d = DODGE, w = Math.round(EGG.A * 1.6), bx = eggCX() - w / 2, by = Math.round(BG.groundY + 6); x.fillStyle = '#120a20'; x.fillRect(bx - 1, by - 1, w + 2, 4); x.fillStyle = '#ff9af0'; x.fillRect(bx, by, Math.round(w * Math.min(1, d.hits / d.goal)), 2);
+  }
 }
 function drawFunFront(x, t) {
   const W = WEATHER;
@@ -513,9 +626,9 @@ function drawFunFront(x, t) {
   if (W.id === 'eclipse') { const k = Math.min(1, W.t / 3, Math.max(0, W.dur - W.t) / 3); x.globalAlpha = .28 * k; x.fillStyle = '#ff2a4a'; for (const m of SWARM) if (!m.mini && MONKEYS[m.t] && MONKEYS[m.t].align === 'evil' && m.z >= 0) { x.fillRect(Math.round(m.x) - 3, Math.round(m.y) - 4, 2, 1); x.fillRect(Math.round(m.x) + 2, Math.round(m.y) - 4, 2, 1); } x.globalAlpha = 1; }
 }
 function drawFunFx(f, k, dpr) {
-  const a = AWAKE; if (!a || a.ph !== 'fight') return;
-  const sz = Math.round(Math.max(10, EGG.A * .16 * GAME.scale) * dpr);
-  f.font = `${sz}px "Press Start 2P"`; f.lineWidth = Math.max(3, sz / 3); f.strokeStyle = '#120a20';
-  a.pts.forEach((p, i) => { if (i < a.idx) return; const [px, py] = awakePos(p); f.globalAlpha = i === a.idx ? 1 : .6; f.strokeText(String(i + 1), px * k, (py + .5) * k); f.fillStyle = i === a.idx ? '#ffffff' : '#bfe0ff'; f.fillText(String(i + 1), px * k, (py + .5) * k); });
+  const a = AWAKE; if (!a || a.ph !== 'fight' || a.doze > 0) return;
+  const sz = Math.round(Math.max(10, EGG.A * .15 * GAME.scale) * dpr);
+  f.font = `${sz}px "Press Start 2P"`; f.lineWidth = Math.max(3, sz / 3); f.strokeStyle = '#2a1838'; f.lineJoin = 'round';
+  a.pts.forEach((p, i) => { if (i < a.idx) return; const [px, py] = awakePos(p); f.globalAlpha = i === a.idx ? 1 : .75; f.strokeText(String(i + 1), px * k, (py + .5) * k); f.fillStyle = i === a.idx ? '#5a2a00' : '#6a4a20'; f.fillText(String(i + 1), px * k, (py + .5) * k); });
   f.globalAlpha = 1;
 }
