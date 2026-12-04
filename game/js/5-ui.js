@@ -59,7 +59,7 @@ function buyable() {
   return b;
 }
 /* ---------- "you can buy this!" notifications that jump to the item ---------- */
-let GOTO = null, annT = 0; const ANN = new Set();
+let GOTO = null, annT = 0;
 function goTo(tab, key, sub) {
   if (tab === 'upgrades') SUB.upgrades = 'buy';
   if (sub) { if (tab === 'wiki') wikiSec = sub; else SUB[tab] = sub; }
@@ -68,7 +68,8 @@ function goTo(tab, key, sub) {
 }
 function announceBuyables() {
   if (menuOpen() || GAME.t < 20 || (annT && GAME.t - annT < 12)) return;
-  const say = (key, html, icon, tab, k) => { if (ANN.has(key)) return false; ANN.add(key); annT = GAME.t; toast(html, icon, '', { tab, key: k }); return true; };
+  // "ready!" pop-ups are remembered in the save (cleared on prestige), so reloads and app updates don't repeat them
+  const said = S.ann || (S.ann = {}), say = (key, html, icon, tab, k) => { if (said[key]) return false; said[key] = 1; annT = GAME.t; toast(html, icon, '', { tab, key: k }); return true; };
   for (let i = 0; i < MONKEYS.length; i++) if (S.monkeys[i] === 0 && monkeyKnown(i) && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i)) { if (say('m' + i, `<b>Ready to hire!</b>${MONKEYS[i].name}`, 'monkey:' + i, 'monkeys', 'm' + i)) return; }
   const nx = WEAPONS.findIndex(w => !S.weapons[w.id]);
   if (nx >= 0 && S.dust >= weaponCost(nx) && say('w' + nx, `<b>New weapon affordable!</b>${WEAPONS[nx].name}`, 'weapon:' + nx, 'weapons', 'w' + nx)) return;

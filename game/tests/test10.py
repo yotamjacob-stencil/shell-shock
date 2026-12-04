@@ -26,7 +26,7 @@ async def main():
         pg = await b.new_page(viewport={'width':1440,'height':900})
         errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto(GAME_URL); await pg.wait_for_timeout(1500)
-        await pg.evaluate("document.querySelector('#modal .btn').click(); NEWTAB.clear(); ANN.add=()=>{}; GAME.t=0;")
+        await pg.evaluate("document.querySelector('#modal .btn').click(); NEWTAB.clear(); annT=1e9; GAME.t=0;")
         ok=True
         for desc, js, exp in CASES:
             await pg.evaluate(js + "; NEWTAB.clear(); buildNav(); refreshDots();")

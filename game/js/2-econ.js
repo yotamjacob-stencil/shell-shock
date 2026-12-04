@@ -17,7 +17,7 @@ function layerHP(L) {
 function freshState() {
   return {
     v: 2, dust: 0, runDust: 0, allDust: 0, layer: 1, layerDmg: 0, maxLayer: 1, runMaxLayer: 1,
-    monkeys: MONKEYS.map(() => 0), mDmg: MONKEYS.map(() => 0), disc: { 0: 1 }, mSeen: 0, ups: {}, weapons: { fist: 1 }, wxp: {}, wMast: {}, equip: 0,
+    monkeys: MONKEYS.map(() => 0), mDmg: MONKEYS.map(() => 0), disc: { 0: 1 }, mSeen: 0, ann: {}, ups: {}, weapons: { fist: 1 }, wxp: {}, wMast: {}, equip: 0,
     auto: { bot: 0 }, autoOn: {}, buffs: [], skillCd: {},
     yolks: 0, prestigeLevel: 0, prestiges: 0, tree: {}, infuse: 0,
     exp: null, lastExp: null, relics: {}, challenge: null, chDone: {}, unlocked: {},
@@ -196,7 +196,7 @@ function econPrestige(force) {
   const keepAuto = T('t2');
   Object.assign(S, { dust: 0, runDust: 0, layer: 1, layerDmg: 0, runMaxLayer: 1, monkeys: MONKEYS.map((_, i) => T('s2') ? (i === 0 ? 10 : i === 1 ? 5 : 0) : 0), mDmg: MONKEYS.map(() => 0), ups: {}, buffs: [], skillCd: {}, strike: 0,
     // every new egg starts with only the Baby Chimp known: later monkey types must be discovered again
-    disc: T('s2') ? { 0: 1, 1: 1 } : { 0: 1 } });
+    disc: T('s2') ? { 0: 1, 1: 1 } : { 0: 1 }, ann: {} });
   if (!keepAuto) { S.auto = { bot: 0 }; S.autoOn = {}; }
   recalc(); S.mSeen = MONKEYS.filter((_, i) => monkeyKnown(i) && !monkeyGated(i)).length; return g;
 }
