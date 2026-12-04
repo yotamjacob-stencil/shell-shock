@@ -120,8 +120,8 @@
    back to the foreground, and every 5 minutes while playing, it checks. If a newer build is live, it
    saves and reloads: instantly when returning to the app, after a short notice mid-game. */
 (function () {
-  window.__BUILD = 'a80aaa3e59';
-  window.__APP = { version: '1.15', date: 'Dec 4, 2026', build: 'a80aaa3e59' };
+  window.__BUILD = '40e6085650';
+  window.__APP = { version: '1.16', date: 'Dec 4, 2026', build: '40e6085650' };
   if (!/^https?:$/.test(location.protocol)) return;
   let reloading = false;
   function reload(now) {
@@ -2960,7 +2960,7 @@ function dealDamage(dmg, quiet) {
     if (boss && S.maxLayer === L + 1) addLore(L);
     if (S.maxLayer === L + 1) {
       SKILLS.forEach(s => { if (S.maxLayer === s.unlock) { toast(`<b>Skill unlocked!</b>${s.name}: ${s.desc}`, s.icon, '', { tab: 'wiki', sub: 'skills' }); buildSkillBar(); } });
-      MONKEYS.forEach((m, i) => { if (m.unlockLayer && S.maxLayer === m.unlockLayer) toast(`<b>New monkey available!</b>${m.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); });
+      MONKEYS.forEach((m, i) => { if (m.unlockLayer && S.maxLayer === m.unlockLayer && !S.hall[i]) toast(`<b>New monkey available!</b>${m.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); });
     }
     setupEggLayer(S.layer); WEAK.length = 0; weakT = 1; if (!quiet && first) EGG.pop = 0;
     markDirty();
@@ -3349,7 +3349,11 @@ function progressTick(dt) {
   while (DROPS.length) { const d = DROPS.shift(); if (d.type === 'relic') { const r = RELIC_BY_ID[d.id]; toast(`<b>Relic found${d.from === 'boss' ? ' in the boss shell' : ''}!</b>${r.name} (level ${S.relics[r.id]}): ${r.desc}`, r.icon, '', { tab: 'relics' }); notifyTab('relics'); glitter(EGG.cx, EGG.cy, 30, EGG.B, ['#ffd34e', '#6ff3ff', '#ffffff']); SFX.gold(); markDirty(); } }
   featuresTick();
   trackMonkeyDmg(1);
-  for (const i of econDiscover()) { const M = MONKEYS[i]; SFX.ach(); showBanner('NEW MONKEY DISCOVERED!', `${M.name} — ${M.desc}`); toast(`<b>New generation discovered!</b>${M.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); notifyTab('monkeys'); markDirty(true); }
+  for (const i of econDiscover()) {
+    const M = MONKEYS[i]; markDirty(true);
+    if (S.hall[i]) continue; // rediscovered after a prestige: just the Monkeys dot, no fanfare for a monkey you already know
+    SFX.ach(); showBanner('NEW MONKEY DISCOVERED!', `${M.name} — ${M.desc}`); toast(`<b>New generation discovered!</b>${M.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); notifyTab('monkeys');
+  }
   if (autoIsOn('smith') && S.strike <= 0) { const wl = econAddWeaponXp(1); if (wl) weaponLevelUp(S.equip, wl); }
   const r = challengeTick(dt);
   if (r === 'done') { const C = CH_BY_ID[S.lastChDone]; showBanner('CHALLENGE COMPLETE!', C ? C.reward : ''); toast(`<b>Challenge complete!</b>${C ? C.name + ': ' + C.reward : ''}`, 'trophy', '', { tab: 'challenges' }); SFX.brk(); markDirty(true); }
@@ -4898,7 +4902,7 @@ function announceBuyables() {
   if (menuOpen() || GAME.t < 20 || (annT && GAME.t - annT < 12)) return;
   // "ready!" pop-ups are remembered in the save (cleared on prestige), so reloads and app updates don't repeat them
   const said = S.ann || (S.ann = {}), say = (key, html, icon, tab, k) => { if (said[key]) return false; said[key] = 1; annT = GAME.t; toast(html, icon, '', { tab, key: k }); return true; };
-  for (let i = 0; i < MONKEYS.length; i++) if (S.monkeys[i] === 0 && monkeyKnown(i) && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i)) { if (say('m' + i, `<b>Ready to hire!</b>${MONKEYS[i].name}`, 'monkey:' + i, 'monkeys', 'm' + i)) return; }
+  for (let i = 0; i < MONKEYS.length; i++) if (S.monkeys[i] === 0 && !S.hall[i] && monkeyKnown(i) && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i)) { if (say('m' + i, `<b>Ready to hire!</b>${MONKEYS[i].name}`, 'monkey:' + i, 'monkeys', 'm' + i)) return; }
   const nx = WEAPONS.findIndex(w => !S.weapons[w.id]);
   if (nx >= 0 && S.dust >= weaponCost(nx) && say('w' + nx, `<b>New weapon affordable!</b>${WEAPONS[nx].name}`, 'weapon:' + nx, 'weapons', 'w' + nx)) return;
   for (const h of HEROES) if (heroUnlocked(h) && !heroLv(h.id) && S.dust >= heroPrice(h)) { if (say('h' + h.id, `<b>Hero ready to recruit!</b>${h.name}`, 'hero:' + h.id, 'heroes', 'h' + h.id)) return; }

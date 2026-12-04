@@ -70,7 +70,7 @@ function announceBuyables() {
   if (menuOpen() || GAME.t < 20 || (annT && GAME.t - annT < 12)) return;
   // "ready!" pop-ups are remembered in the save (cleared on prestige), so reloads and app updates don't repeat them
   const said = S.ann || (S.ann = {}), say = (key, html, icon, tab, k) => { if (said[key]) return false; said[key] = 1; annT = GAME.t; toast(html, icon, '', { tab, key: k }); return true; };
-  for (let i = 0; i < MONKEYS.length; i++) if (S.monkeys[i] === 0 && monkeyKnown(i) && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i)) { if (say('m' + i, `<b>Ready to hire!</b>${MONKEYS[i].name}`, 'monkey:' + i, 'monkeys', 'm' + i)) return; }
+  for (let i = 0; i < MONKEYS.length; i++) if (S.monkeys[i] === 0 && !S.hall[i] && monkeyKnown(i) && !monkeyGated(i) && !monkeyBlocked(i) && S.dust >= monkeyCost(i)) { if (say('m' + i, `<b>Ready to hire!</b>${MONKEYS[i].name}`, 'monkey:' + i, 'monkeys', 'm' + i)) return; }
   const nx = WEAPONS.findIndex(w => !S.weapons[w.id]);
   if (nx >= 0 && S.dust >= weaponCost(nx) && say('w' + nx, `<b>New weapon affordable!</b>${WEAPONS[nx].name}`, 'weapon:' + nx, 'weapons', 'w' + nx)) return;
   for (const h of HEROES) if (heroUnlocked(h) && !heroLv(h.id) && S.dust >= heroPrice(h)) { if (say('h' + h.id, `<b>Hero ready to recruit!</b>${h.name}`, 'hero:' + h.id, 'heroes', 'h' + h.id)) return; }

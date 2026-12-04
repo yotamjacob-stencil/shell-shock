@@ -46,7 +46,7 @@ function dealDamage(dmg, quiet) {
     if (boss && S.maxLayer === L + 1) addLore(L);
     if (S.maxLayer === L + 1) {
       SKILLS.forEach(s => { if (S.maxLayer === s.unlock) { toast(`<b>Skill unlocked!</b>${s.name}: ${s.desc}`, s.icon, '', { tab: 'wiki', sub: 'skills' }); buildSkillBar(); } });
-      MONKEYS.forEach((m, i) => { if (m.unlockLayer && S.maxLayer === m.unlockLayer) toast(`<b>New monkey available!</b>${m.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); });
+      MONKEYS.forEach((m, i) => { if (m.unlockLayer && S.maxLayer === m.unlockLayer && !S.hall[i]) toast(`<b>New monkey available!</b>${m.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); });
     }
     setupEggLayer(S.layer); WEAK.length = 0; weakT = 1; if (!quiet && first) EGG.pop = 0;
     markDirty();
@@ -435,7 +435,11 @@ function progressTick(dt) {
   while (DROPS.length) { const d = DROPS.shift(); if (d.type === 'relic') { const r = RELIC_BY_ID[d.id]; toast(`<b>Relic found${d.from === 'boss' ? ' in the boss shell' : ''}!</b>${r.name} (level ${S.relics[r.id]}): ${r.desc}`, r.icon, '', { tab: 'relics' }); notifyTab('relics'); glitter(EGG.cx, EGG.cy, 30, EGG.B, ['#ffd34e', '#6ff3ff', '#ffffff']); SFX.gold(); markDirty(); } }
   featuresTick();
   trackMonkeyDmg(1);
-  for (const i of econDiscover()) { const M = MONKEYS[i]; SFX.ach(); showBanner('NEW MONKEY DISCOVERED!', `${M.name} — ${M.desc}`); toast(`<b>New generation discovered!</b>${M.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); notifyTab('monkeys'); markDirty(true); }
+  for (const i of econDiscover()) {
+    const M = MONKEYS[i]; markDirty(true);
+    if (S.hall[i]) continue; // rediscovered after a prestige: just the Monkeys dot, no fanfare for a monkey you already know
+    SFX.ach(); showBanner('NEW MONKEY DISCOVERED!', `${M.name} — ${M.desc}`); toast(`<b>New generation discovered!</b>${M.name} can now be hired.`, 'monkey:' + i, '', { tab: 'monkeys', key: 'm' + i }); notifyTab('monkeys');
+  }
   if (autoIsOn('smith') && S.strike <= 0) { const wl = econAddWeaponXp(1); if (wl) weaponLevelUp(S.equip, wl); }
   const r = challengeTick(dt);
   if (r === 'done') { const C = CH_BY_ID[S.lastChDone]; showBanner('CHALLENGE COMPLETE!', C ? C.reward : ''); toast(`<b>Challenge complete!</b>${C ? C.name + ': ' + C.reward : ''}`, 'trophy', '', { tab: 'challenges' }); SFX.brk(); markDirty(true); }
