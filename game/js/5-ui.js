@@ -2,11 +2,11 @@
    UI — bottom dock, full-screen menu (sidebar + paged screens), HUD
    ============================================================ */
 // menu is split by what survives a prestige: THIS EGG (lost) / FOREVER (kept) / INFO
-const NAV_ALL = { monkeys: ['monkeys', 'Monkeys', 'monkey:0'], upgrades: ['upgrades', 'Upgrades', 'scroll'], auto: ['auto', 'Automation', 'gear', 'auto'],
-  weapons: ['weapons', 'Weapons', 'hammer'], heroes: ['heroes', 'Heroes', 'hero', 'heroes'], prestige: ['prestige', 'Prestige', 'yolk'], tree: ['tree', 'Yolk Tree', 'crown'],
-  expeditions: ['expeditions', 'Expeditions', 'map', 'expeditions'], relics: ['relics', 'Relics', 'shard', 'relics'], challenges: ['challenges', 'Challenges', 'trophy', 'challenges'],
+const NAV_ALL = { monkeys: ['monkeys', 'Monkeys', 'troop'], upgrades: ['upgrades', 'Upgrades', 'levelup'], auto: ['auto', 'Automation', 'gear', 'auto'],
+  weapons: ['weapons', 'Weapons', 'hammer'], heroes: ['heroes', 'Heroes', 'herocape', 'heroes'], prestige: ['prestige', 'Prestige', 'yolk'], tree: ['tree', 'Yolk Tree', 'ytree'],
+  expeditions: ['expeditions', 'Expeditions', 'map', 'expeditions'], relics: ['relics', 'Relics', 'amulet', 'relics'], challenges: ['challenges', 'Challenges', 'trophy', 'challenges'],
   daily: ['daily', 'Daily Egg', 'calendar', 'daily'], market: ['market', 'Egg Market', 'market', 'market'], wardrobe: ['wardrobe', 'Wardrobe', 'brush', 'wardrobe'],
-  codex: ['codex', 'Codex', 'eye'], wiki: ['wiki', 'Encyclopedia', 'scroll|?'], more: ['more', 'Settings', 'sound'] };
+  codex: ['codex', 'Codex', 'hero'], wiki: ['wiki', 'Encyclopedia', 'book'], more: ['more', 'Settings', 'tools'] };
 const INFO_TABS = ['codex', 'wiki', 'more'];
 // Automation survives once the Bot Blueprint tree node is owned
 function lostOnPrestige(id) { return id === 'monkeys' || id === 'upgrades' || (id === 'auto' && !T('t2')); }
@@ -75,7 +75,7 @@ function announceBuyables() {
   if (nx >= 0 && S.dust >= weaponCost(nx) && say('w' + nx, `<b>New weapon affordable!</b>${WEAPONS[nx].name}`, 'weapon:' + nx, 'weapons', 'w' + nx)) return;
   for (const h of HEROES) if (heroUnlocked(h) && !heroLv(h.id) && S.dust >= heroPrice(h)) { if (say('h' + h.id, `<b>Hero ready to recruit!</b>${h.name}`, 'hero:' + h.id, 'heroes', 'h' + h.id)) return; }
   for (const a of AUTOS) if (autoUnlocked(a.id) && !S.auto[a.id] && S.dust >= autoCost(a.id)) { if (say('a' + a.id, `<b>Automation affordable!</b>${a.name}`, a.icon, 'auto', 'a' + a.id)) return; }
-  for (const u of upgradeAvailable()) if (S.dust >= upgCost(u)) { if (say('u' + u.id, `<b>Upgrade ready!</b>${u.name}`, u.icon + (u.badge ? '|' + u.badge : ''), 'upgrades', 'u' + u.id)) return; }
+  for (const u of upgradeAvailable()) if (S.dust >= upgCost(u)) { if (say('u' + u.id, `<b>Upgrade ready!</b>${u.name}`, upgIcon(u), 'upgrades', 'u' + u.id)) return; }
   for (const n of TREE) if (treeAvail(n) && S.yolks >= n.cost) { if (say('t' + n.id, `<b>Yolk Tree node affordable!</b>${n.name}`, n.icon === 'monkey' ? 'monkey:0' : n.icon, 'tree', n.id)) return; }
 }
 function refreshDots() {
@@ -95,7 +95,7 @@ function buildNav() {
 }
 
 function buildUI() {
-  $('#dustIcon').src = glyphURL('gem'); $('#mDustIcon').src = glyphURL('gem'); $('#menuIcon').src = glyphURL('monkey:0');
+  styleButtons(); $('#dustIcon').src = glyphURL('gem'); $('#mDustIcon').src = glyphURL('gem'); $('#menuIcon').src = glyphURL('satchel');
   buildNav();
   document.addEventListener('click', onAct);
   document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.set) setSetting(el.dataset.set, el.value); });
@@ -191,7 +191,7 @@ function renderScreen(spec) {
   const title = `<div class="stitle"><div><h2>${spec.title}${ptag}</h2>${spec.sub ? `<small>${spec.sub}</small>` : ''}</div><div class="sright">${spec.right || ''}</div></div>`;
   TILES = null;
   if (spec.free) { $('#mInner').innerHTML = `<div class="scr free">${spec.title ? title : ''}${spec.html}</div>`; GOTO = null; fitTree(); return; }
-  const items = (spec.intro ? [C(spec.introIcon || 'scroll|?', spec.introTitle || 'About this', `<div class="ds wiki">${spec.intro}</div>`, '', 'intro')] : []).concat(spec.items || []);
+  const items = (spec.intro ? [C(spec.introIcon || 'book', spec.introTitle || 'About this', `<div class="ds wiki">${spec.intro}</div>`, '', 'intro')] : []).concat(spec.items || []);
   $('#mInner').innerHTML = `<div class="scr tiles">${title}${spec.head ? `<div class="shead">${spec.head}</div>` : ''}<div class="split"><div class="tgrid" id="tgrid"></div><div class="detail" id="detail"></div></div><div class="cstore" id="cstore"></div></div>`;
   if (!items.length) { $('#tgrid').innerHTML = `<div class="note">${spec.empty || 'Nothing here yet.'}</div>`; $('#detail').style.display = 'none'; GOTO = null; return; }
   const store = $('#cstore'); store.innerHTML = items.map(h => `<div class="cw">${h}</div>`).join('');
@@ -323,7 +323,7 @@ const PANELS = {
     sig() { return SUB.upgrades + '|' + upgradeAvailable().map(u => u.id).join(',') + '|' + Object.keys(S.ups).length; },
     screen() {
       const av = upgradeAvailable(), owned = UPGRADES.filter(u => S.ups[u.id]), up = upgradeUpcoming(9), mode = SUB.upgrades, items = [];
-      const ic = u => u.icon + (u.badge ? '|' + u.badge : '');
+      const ic = upgIcon;
       if (mode === 'buy') av.forEach(u => items.push(C(ic(u), u.name, `<div class="ds clamp">${u.desc}</div>${costBlock('u' + u.id, () => upgCost(u))}`, `<button class="btn" data-act="buyU" data-id="${u.id}" data-ck="u${u.id}">Buy</button>`)));
       if (mode === 'soon') up.forEach(u => items.push(lockedCard(ic(u), u.name, u.req, u.desc)));
       if (mode === 'owned') owned.forEach(u => items.push(C(ic(u), u.name, `<div class="ds clamp">${u.desc}</div><div class="ds" style="color:var(--good)">Owned</div>`, '', '', '', '✓')));
@@ -484,7 +484,7 @@ const PANELS = {
         sel('holiday', 'Holiday', [['auto', 'Auto (real date)'], ['none', 'None'], ['halloween', 'Spooktober'], ['winterfest', 'Winterfest'], ['newyear', 'New Year'], ['valentine', 'Valen-Bonk Day'], ['stpatrick', 'Lucky Clover Day'], ['eggfest', 'Great Eggfest']]) +
         sel('tod', 'Time of day', [['auto', 'Auto (real clock)'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']]) +
         `<div class="tog short-hide">${se[0].toUpperCase() + se.slice(1)}${ho ? ' · ' + HOLIDAY_NAMES[ho] : ''}<span style="color:var(--gold);font-size:18px">${SEASON_BONUS[se]}${ho ? ' · +15%' : ''}</span></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="save">Save now</button><button class="btn sec" data-act="export">Export save</button><button class="btn sec" data-act="import">Import save</button><button class="btn red" data-act="reset">Hard reset</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="save">Save</button><button class="btn sec" data-act="export">Export</button><button class="btn sec" data-act="import">Import</button><button class="btn red" data-act="reset">Hard reset</button></div>
         ${window.CLOUD ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" data-act="cloudCode">Cloud code</button><button class="btn sec" data-act="cloudLoad">Load code</button></div>` : ''}
         <div class="note" style="margin-top:10px">Autosaves every 15s${window.CLOUD ? ', and to the cloud every few minutes' : ''}.</div>`;
       else html = `<div class="stats" id="statBox"></div>`;

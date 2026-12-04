@@ -120,8 +120,8 @@
    back to the foreground, and every 5 minutes while playing, it checks. If a newer build is live, it
    saves and reloads: instantly when returning to the app, after a short notice mid-game. */
 (function () {
-  window.__BUILD = '40e6085650';
-  window.__APP = { version: '1.16', date: 'Dec 4, 2026', build: '40e6085650' };
+  window.__BUILD = '43af56100e';
+  window.__APP = { version: '1.17', date: 'Dec 4, 2026', build: '43af56100e' };
   if (!/^https?:$/.test(location.protocol)) return;
   let reloading = false;
   function reload(now) {
@@ -167,7 +167,10 @@
   --dockH:84px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--ink);color:var(--text);font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:var(--body);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+img,canvas{-webkit-user-drag:none;user-drag:none}
+button,[data-act]{outline:none;-webkit-user-drag:none;touch-action:manipulation}
+input,textarea{user-select:text;-webkit-user-select:text}
 button{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#000}
 #px{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -305,11 +308,11 @@ h3 small{font-family:var(--body);font-size:18px;color:var(--dim);text-shadow:non
 .prog{height:6px;margin-top:5px;background:#120d24;border:1px solid #000;overflow:hidden}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0}
 .prog.full i{background:var(--good)}
-.btn{font-family:var(--pxfont);font-size:10px;padding:11px 14px;background:var(--gold);color:#2a1600;border:3px solid var(--ink);cursor:pointer;flex:none;
-  box-shadow:inset 0 -4px 0 var(--gold2),inset 0 2px 0 #fff6c0;text-transform:uppercase;line-height:1.3}
-.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(2px)}
-.btn.sec{background:var(--panel3);color:var(--text);box-shadow:inset 0 -4px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.15)}
-.btn.red{background:#d43a52;color:#fff;box-shadow:inset 0 -4px 0 #8a1a30,inset 0 2px 0 #ff8a9a}
+.btn{font-family:var(--pxfont);font-size:10px;padding:6px 9px 8px;background:none;color:#2a1600;border:6px solid transparent;cursor:pointer;flex:none;
+  text-transform:uppercase;line-height:1.3;display:inline-flex;align-items:center;justify-content:center;gap:5px;image-rendering:pixelated}
+/* per-action frame, colour and icon come from js/3d-buttons.js */
+.btn::before{content:'';flex:none;width:1.6em;height:1.6em;margin:-2px 0;background:var(--ic,none) center/contain no-repeat;image-rendering:pixelated;display:none}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(2px);filter:brightness(.95)}
 .btn[disabled]{filter:grayscale(1) brightness(.6);cursor:default}
 .btns{display:flex;flex-direction:column;gap:5px}
 .amt{display:flex;gap:4px}
@@ -594,7 +597,7 @@ summary{cursor:pointer;font-family:var(--pxfont);font-size:9px;color:var(--dim);
   .card .ic{width:46px;height:46px}
   .card .nm{font-size:18px}
   .card .ds{font-size:17px}
-  .btn{font-size:8px;padding:9px 10px}
+  .btn{font-size:8px;padding:5px 6px 7px;gap:4px}
   #toasts{left:6px;width:calc(100vw - 12px)}
 }
 
@@ -949,36 +952,36 @@ const WEAPONS = [
 WEAPONS.forEach((w, i) => { w.cost *= BAL.wCost * ([0, .25, .5, .8][i] || 1); w.power *= BAL.wPow; });
 /* ---------- active skills ---------- */
 const SKILLS = [
-  { id: 'frenzy', name: 'Fist Frenzy', unlock: 10, cd: 150, dur: 20, icon: 'fist', desc: 'Taps deal x4 damage for 20s.' },
-  { id: 'banana', name: 'Banana Rush', unlock: 22, cd: 180, dur: 40, icon: 'banana', desc: 'Monkeys deal x3 damage for 40s.' },
-  { id: 'gold', name: 'Gold Fever', unlock: 32, cd: 300, dur: 30, icon: 'coin', desc: 'All dust gains x2 for 30s.' },
-  { id: 'bomb', name: 'Mega Bomb', unlock: 45, cd: 240, dur: 0, icon: 'bomb', desc: 'Blast up to 10% of the layer (3% on bosses), max 90s of your damage.' },
-  { id: 'storm', name: 'Monkey Storm', unlock: 65, cd: 420, dur: 40, icon: 'storm', desc: 'A storm of ghost monkeys: monkeys deal x4 damage for 40s.' },
+  { id: 'frenzy', name: 'Fist Frenzy', unlock: 10, cd: 150, dur: 20, icon: 'frenzy', desc: 'Taps deal x4 damage for 20s.' },
+  { id: 'banana', name: 'Banana Rush', unlock: 22, cd: 180, dur: 40, icon: 'bananarush', desc: 'Monkeys deal x3 damage for 40s.' },
+  { id: 'gold', name: 'Gold Fever', unlock: 32, cd: 300, dur: 30, icon: 'fever', desc: 'All dust gains x2 for 30s.' },
+  { id: 'bomb', name: 'Mega Bomb', unlock: 45, cd: 240, dur: 0, icon: 'megabomb', desc: 'Blast up to 10% of the layer (3% on bosses), max 90s of your damage.' },
+  { id: 'storm', name: 'Monkey Storm', unlock: 65, cd: 420, dur: 40, icon: 'mstorm', desc: 'A storm of ghost monkeys: monkeys deal x4 damage for 40s.' },
 ];
 
 /* ---------- skill tree (cost in Yolks) ---------- */
 const TREE = [
-  { id: 'root', name: 'Yolk Awakening', cost: 1, req: [], x: .5, y: .07, icon: 'yolk', desc: '+10% to everything. The egg notices you.' },
-  { id: 'f1', name: 'Iron Knuckles', cost: 3, req: ['root'], x: .13, y: .24, icon: 'fist', desc: 'Taps deal x2 damage.' },
+  { id: 'root', name: 'Yolk Awakening', cost: 1, req: [], x: .5, y: .07, icon: 'awaken', desc: '+10% to everything. The egg notices you.' },
+  { id: 'f1', name: 'Iron Knuckles', cost: 3, req: ['root'], x: .13, y: .24, icon: 'ironfist', desc: 'Taps deal x2 damage.' },
   { id: 'f2', name: 'Critical Mass', cost: 15, req: ['f1'], x: .13, y: .40, icon: 'star', desc: '+5% critical chance.' },
-  { id: 'f3', name: 'Shatterpoint', cost: 80, req: ['f2'], x: .13, y: .56, icon: 'bolt', desc: 'Critical hits deal x2 more.' },
-  { id: 'f4', name: 'Rage Combo', cost: 400, req: ['f3'], x: .13, y: .72, icon: 'fire', desc: 'Combo bonus cap raised from x1.5 to x3.' },
-  { id: 'f5', name: 'Fist of Legend', cost: 2500, req: ['f4'], x: .13, y: .89, icon: 'crown', desc: 'Taps also deal 5% of monkey DPS.' },
-  { id: 's1', name: 'Monkey Business', cost: 3, req: ['root'], x: .38, y: .24, icon: 'monkey', desc: 'Monkeys deal +50% damage.' },
-  { id: 's2', name: 'Head Start', cost: 15, req: ['s1'], x: .38, y: .40, icon: 'banana', desc: 'Each new egg starts with 10 Baby Chimps and 5 Imps.' },
-  { id: 's3', name: 'Swarm Mind', cost: 80, req: ['s2'], x: .38, y: .56, icon: 'eye', desc: '+1% monkey damage per 10 monkeys owned.' },
-  { id: 's4', name: 'Cheap Labor', cost: 400, req: ['s3'], x: .38, y: .72, icon: 'coin', desc: 'Monkeys cost 10% less.' },
+  { id: 'f3', name: 'Shatterpoint', cost: 80, req: ['f2'], x: .13, y: .56, icon: 'crack', desc: 'Critical hits deal x2 more.' },
+  { id: 'f4', name: 'Rage Combo', cost: 400, req: ['f3'], x: .13, y: .72, icon: 'rage', desc: 'Combo bonus cap raised from x1.5 to x3.' },
+  { id: 'f5', name: 'Fist of Legend', cost: 2500, req: ['f4'], x: .13, y: .89, icon: 'gauntlet', desc: 'Taps also deal 5% of monkey DPS.' },
+  { id: 's1', name: 'Monkey Business', cost: 3, req: ['root'], x: .38, y: .24, icon: 'briefcase', desc: 'Monkeys deal +50% damage.' },
+  { id: 's2', name: 'Head Start', cost: 15, req: ['s1'], x: .38, y: .40, icon: 'rocket', desc: 'Each new egg starts with 10 Baby Chimps and 5 Imps.' },
+  { id: 's3', name: 'Swarm Mind', cost: 80, req: ['s2'], x: .38, y: .56, icon: 'brain', desc: '+1% monkey damage per 10 monkeys owned.' },
+  { id: 's4', name: 'Cheap Labor', cost: 400, req: ['s3'], x: .38, y: .72, icon: 'pricetag', desc: 'Monkeys cost 10% less.' },
   { id: 's5', name: 'Alpha Ape', cost: 2500, req: ['s4'], x: .38, y: .89, icon: 'crown', desc: 'Monkeys deal x2 damage.' },
-  { id: 'g1', name: 'Lucky Feather', cost: 3, req: ['root'], x: .62, y: .24, icon: 'feather', desc: 'Golden Monkeys appear 20% more often.' },
-  { id: 'g2', name: 'Golden Hour', cost: 15, req: ['g1'], x: .62, y: .40, icon: 'clock', desc: 'Golden buffs last 30% longer.' },
-  { id: 'g3', name: 'Dust Devil', cost: 80, req: ['g2'], x: .62, y: .56, icon: 'gem', desc: 'Dust gains +50%.' },
+  { id: 'g1', name: 'Lucky Feather', cost: 3, req: ['root'], x: .62, y: .24, icon: 'clover', desc: 'Golden Monkeys appear 20% more often.' },
+  { id: 'g2', name: 'Golden Hour', cost: 15, req: ['g1'], x: .62, y: .40, icon: 'sunset', desc: 'Golden buffs last 30% longer.' },
+  { id: 'g3', name: 'Dust Devil', cost: 80, req: ['g2'], x: .62, y: .56, icon: 'vortex', desc: 'Dust gains +50%.' },
   { id: 'g4', name: 'Treasure Nose', cost: 400, req: ['g3'], x: .62, y: .72, icon: 'chest', desc: 'Events happen 30% more often and chests are 2x richer.' },
-  { id: 'g5', name: 'Midas Monkey', cost: 2500, req: ['g4'], x: .62, y: .89, icon: 'crown', desc: 'Golden Monkey effects are 50% stronger.' },
-  { id: 't1', name: 'Nap Time', cost: 3, req: ['root'], x: .87, y: .24, icon: 'moon', desc: 'Offline: up to 4h at 40% efficiency.' },
-  { id: 't2', name: 'Bot Blueprint', cost: 15, req: ['t1'], x: .87, y: .40, icon: 'gear', desc: 'Keep Tapper Bot level and automation through prestige.' },
+  { id: 'g5', name: 'Midas Monkey', cost: 2500, req: ['g4'], x: .62, y: .89, icon: 'midas', desc: 'Golden Monkey effects are 50% stronger.' },
+  { id: 't1', name: 'Nap Time', cost: 3, req: ['root'], x: .87, y: .24, icon: 'pillow', desc: 'Offline: up to 4h at 40% efficiency.' },
+  { id: 't2', name: 'Bot Blueprint', cost: 15, req: ['t1'], x: .87, y: .40, icon: 'blueprint', desc: 'Keep Tapper Bot level and automation through prestige.' },
   { id: 't3', name: 'Deep Sleep', cost: 80, req: ['t2'], x: .87, y: .56, icon: 'moon', desc: 'Offline: up to 12h at 60%.' },
-  { id: 't4', name: 'Skill Battery', cost: 400, req: ['t3'], x: .87, y: .72, icon: 'bolt', desc: 'Skill cooldowns -30%.' },
-  { id: 't5', name: 'Timeless', cost: 2500, req: ['t4'], x: .87, y: .89, icon: 'clock', desc: 'Offline: up to 24h at 85%. Tapper Bot x2.' },
+  { id: 't4', name: 'Skill Battery', cost: 400, req: ['t3'], x: .87, y: .72, icon: 'battery', desc: 'Skill cooldowns -30%.' },
+  { id: 't5', name: 'Timeless', cost: 2500, req: ['t4'], x: .87, y: .89, icon: 'infinity', desc: 'Offline: up to 24h at 85%. Tapper Bot x2.' },
 ];
 
 /* repeatable yolk sink: each level multiplies everything by 1.05 */
@@ -987,15 +990,15 @@ function infuseCost(n) { return Math.ceil(INFUSE.base * Math.pow(INFUSE.grow, n)
 
 /* ---------- automation ---------- */
 const AUTOS = [
-  { id: 'bot', name: 'Tapper Bot', base: BAL.botBase, grow: BAL.botGrow, max: BAL.botMax, icon: 'gear', unlock: { layer: 25 }, desc: l => `${BOT_TIERS[botTier(l)]}: taps ${fmt(botRate(l), true)}x/sec at ${Math.round(botShare(l) * 100)}% of your tap damage.` },
+  { id: 'bot', name: 'Tapper Bot', base: BAL.botBase, grow: BAL.botGrow, max: BAL.botMax, icon: 'robot', unlock: { layer: 25 }, desc: l => `${BOT_TIERS[botTier(l)]}: taps ${fmt(botRate(l), true)}x/sec at ${Math.round(botShare(l) * 100)}% of your tap damage.` },
   { id: 'hold', name: 'Sticky Finger', base: BAL.holdBase, grow: BAL.holdGrow, max: BAL.holdMax, icon: 'finger', unlock: { layer: 28 }, desc: l => `Hold the egg: ${fmt(holdRate(l), true)} taps/sec.` },
-  { id: 'hire', name: 'Banana Contract', base: 75000, icon: 'banana', unlock: { layer: 30 }, desc: () => 'Auto-hires the best-value monkey you can afford.' },
+  { id: 'hire', name: 'Banana Contract', base: 75000, icon: 'contract', unlock: { layer: 30 }, desc: () => 'Auto-hires the best-value monkey you can afford.' },
   { id: 'net', name: 'Golden Net', base: 2.5e6, icon: 'net', unlock: { layer: 40 }, desc: () => 'Auto-catches Golden Monkeys and opens chests.' },
-  { id: 'cast', name: 'Skill Autocaster', base: 4e7, icon: 'bolt', unlock: { layer: 60 }, desc: () => 'Casts your active skills when ready.' },
-  { id: 'smith', name: 'Monkey Blacksmith', base: 6e8, icon: 'hammer', unlock: { prestiges: 1 }, desc: () => 'Auto-buys the next weapon and trains the equipped one (+1 XP every second).' },
-  { id: 'clerk', name: 'Upgrade Clerk', base: 1e10, icon: 'scroll', unlock: { prestiges: 2 }, desc: () => 'Auto-buys affordable upgrades.' },
-  { id: 'disp', name: 'Expedition Dispatcher', base: 1e9, icon: 'map', unlock: { prestiges: 4, feature: 'expeditions' }, desc: () => 'Claims finished expeditions and sends the squad out again.' },
-  { id: 'nest', name: 'Nest Keeper', base: 1e8, icon: 'yolk', unlock: { prestiges: 5 }, desc: () => 'Lays a new egg for you whenever it would at least double your Yolks.' },
+  { id: 'cast', name: 'Skill Autocaster', base: 4e7, icon: 'wand', unlock: { layer: 60 }, desc: () => 'Casts your active skills when ready.' },
+  { id: 'smith', name: 'Monkey Blacksmith', base: 6e8, icon: 'anvil', unlock: { prestiges: 1 }, desc: () => 'Auto-buys the next weapon and trains the equipped one (+1 XP every second).' },
+  { id: 'clerk', name: 'Upgrade Clerk', base: 1e10, icon: 'clipboard', unlock: { prestiges: 2 }, desc: () => 'Auto-buys affordable upgrades.' },
+  { id: 'disp', name: 'Expedition Dispatcher', base: 1e9, icon: 'flag', unlock: { prestiges: 4, feature: 'expeditions' }, desc: () => 'Claims finished expeditions and sends the squad out again.' },
+  { id: 'nest', name: 'Nest Keeper', base: 1e8, icon: 'nest', unlock: { prestiges: 5 }, desc: () => 'Lays a new egg for you whenever it would at least double your Yolks.' },
 ];
 // big features that open up as you progress
 const FEATURES = {
@@ -1006,15 +1009,15 @@ const FEATURES = {
   infusion: { name: 'Yolk Infusion', icon: 'yolk', unlock: { nodes: 5 }, blurb: 'Pour spare Yolks into the egg for an ever-growing bonus.' },
 };
 const EXPEDITIONS = [
-  { id: 'grove', name: 'Banana Grove', icon: 'banana', dur: 15 * 60, mult: 1.6, relic: .03, yolk: 0, desc: 'A quick snack run. Low risk, low loot.' },
-  { id: 'ruins', name: 'Ancient Ruins', icon: 'scroll', dur: 3600, mult: 2, relic: .1, yolk: .02, desc: 'Old egg-shaped temples. Something glitters inside.' },
-  { id: 'volcano', name: 'Volcano Nest', icon: 'fire', dur: 4 * 3600, mult: 2.6, relic: .3, yolk: .08, desc: 'Hot, dangerous, full of shiny rocks.' },
-  { id: 'void', name: 'Into the Void', icon: 'moon', dur: 12 * 3600, mult: 3.5, relic: .65, yolk: .2, layer: 80, desc: 'Nobody knows what\'s out there. The monkeys want to find out.' },
+  { id: 'grove', name: 'Banana Grove', icon: 'palm', dur: 15 * 60, mult: 1.6, relic: .03, yolk: 0, desc: 'A quick snack run. Low risk, low loot.' },
+  { id: 'ruins', name: 'Ancient Ruins', icon: 'pillar', dur: 3600, mult: 2, relic: .1, yolk: .02, desc: 'Old egg-shaped temples. Something glitters inside.' },
+  { id: 'volcano', name: 'Volcano Nest', icon: 'volcano', dur: 4 * 3600, mult: 2.6, relic: .3, yolk: .08, desc: 'Hot, dangerous, full of shiny rocks.' },
+  { id: 'void', name: 'Into the Void', icon: 'portal', dur: 12 * 3600, mult: 3.5, relic: .65, yolk: .2, layer: 80, desc: 'Nobody knows what\'s out there. The monkeys want to find out.' },
 ];
 const RELICS = [
   { id: 'sock', name: 'Kevin\'s Lucky Sock', icon: 'sock', desc: 'Golden Monkeys appear 6% more often', eff: { goldFreq: .94 } },
-  { id: 'fossil', name: 'Fossil Banana', icon: 'banana', desc: 'Monkeys +10% damage', eff: { monkeyAll: 1.1 } },
-  { id: 'knuckle', name: 'Titan Knuckle', icon: 'fist', desc: 'Taps +15% damage', eff: { tapMul: 1.15 } },
+  { id: 'fossil', name: 'Fossil Banana', icon: 'fossil', desc: 'Monkeys +10% damage', eff: { monkeyAll: 1.1 } },
+  { id: 'knuckle', name: 'Titan Knuckle', icon: 'knuckle', desc: 'Taps +15% damage', eff: { tapMul: 1.15 } },
   { id: 'lens', name: 'Weak-Spot Monocle', icon: 'lens', desc: '+1% critical chance', eff: { crit: .01 } },
   { id: 'magnet', name: 'Dust Magnet', icon: 'magnet', desc: 'Dust gains +8%', eff: { dustMul: 1.08 } },
   { id: 'compass', name: 'Deep Compass', icon: 'compass', desc: 'Layer-break bonus +25%', eff: { breakBonus: 1.25 } },
@@ -1025,13 +1028,13 @@ const RELICS = [
 ];
 const RELIC_MAX = 5;
 const CHALLENGES = [
-  { id: 'hands', name: 'Hands Off', icon: 'fist', goal: 40, desc: 'Your taps deal no damage. Monkeys only.', reward: 'Monkeys +25% forever', eff: { monkeyAll: 1.25 } },
-  { id: 'lonely', name: 'Lonely Kevin', icon: 'monkey', goal: 35, desc: 'You can own at most 10 of each kind of monkey.', reward: 'Taps x2 forever', eff: { tapMul: 2 } },
-  { id: 'evil', name: 'Villain Arc', icon: 'monkey:1', goal: 45, desc: 'Only evil monkeys can be hired.', reward: 'Evil monkeys +50% forever', eff: { evil: 1.5 } },
-  { id: 'cute', name: 'Cuteness Overload', icon: 'monkey:3', goal: 45, desc: 'Only cute monkeys can be hired.', reward: 'Cute monkeys +50% forever', eff: { cute: 1.5 } },
-  { id: 'inflation', name: 'Inflation', icon: 'coin', goal: 40, desc: 'Everything costs 5x more.', reward: 'Everything 10% cheaper forever', eff: { price: .9 } },
-  { id: 'speed', name: 'Speedrun', icon: 'clock', goal: 30, time: 1500, desc: 'Reach the goal within 25 minutes of play.', reward: 'Skill cooldowns -20% forever', eff: { cd: .8 } },
-  { id: 'monk', name: 'Monk Mode', icon: 'scroll', goal: 40, desc: 'Upgrades cannot be bought.', reward: 'Upgrades 25% cheaper forever', eff: { upPrice: .75 } },
+  { id: 'hands', name: 'Hands Off', icon: 'nohands', goal: 40, desc: 'Your taps deal no damage. Monkeys only.', reward: 'Monkeys +25% forever', eff: { monkeyAll: 1.25 } },
+  { id: 'lonely', name: 'Lonely Kevin', icon: 'lonely', goal: 35, desc: 'You can own at most 10 of each kind of monkey.', reward: 'Taps x2 forever', eff: { tapMul: 2 } },
+  { id: 'evil', name: 'Villain Arc', icon: 'villain', goal: 45, desc: 'Only evil monkeys can be hired.', reward: 'Evil monkeys +50% forever', eff: { evil: 1.5 } },
+  { id: 'cute', name: 'Cuteness Overload', icon: 'heart', goal: 45, desc: 'Only cute monkeys can be hired.', reward: 'Cute monkeys +50% forever', eff: { cute: 1.5 } },
+  { id: 'inflation', name: 'Inflation', icon: 'inflate', goal: 40, desc: 'Everything costs 5x more.', reward: 'Everything 10% cheaper forever', eff: { price: .9 } },
+  { id: 'speed', name: 'Speedrun', icon: 'stopwatch', goal: 30, time: 1500, desc: 'Reach the goal within 25 minutes of play.', reward: 'Skill cooldowns -20% forever', eff: { cd: .8 } },
+  { id: 'monk', name: 'Monk Mode', icon: 'lotus', goal: 40, desc: 'Upgrades cannot be bought.', reward: 'Upgrades 25% cheaper forever', eff: { upPrice: .75 } },
 ];
 // Tapper Bot: every level is a clear jump (faster AND harder hits), and it gets a new body every 2 levels
 const BOT_RATE = [1, 1.5, 2, 3, 4, 5.5, 7, 9, 12, 16];
@@ -1045,42 +1048,44 @@ function botTier(l) { return Math.max(0, Math.min(BOT_TIERS.length - 1, Math.flo
 
 /* ---------- upgrades ---------- */
 const UPGRADES = [];
+// tier plate (bronze -> prism) + family motif, so no two upgrades in a list look the same
+const upgIcon = u => (u.tier != null ? 'tier:' + u.tier + ':' : '') + u.icon + (u.badge ? '|' + u.badge : '');
 (function buildUpgrades() {
   const TN = ['Training', 'Bootcamp', 'Caffeine', 'Hype Squad', 'Steroids', 'Enlightenment', 'Ascension', 'Transcendence', 'Godhood', 'Omega Form'];
   MONKEYS.forEach((m, i) => BAL.tierAt.forEach((t, k) => UPGRADES.push({
-    id: `m${i}_${k}`, name: `${m.name} ${TN[k]}`, cost: m.cost * BAL.tierCost[k], icon: 'monkey:' + i, kind: 'monkey',
+    id: `m${i}_${k}`, name: `${m.name} ${TN[k]}`, cost: m.cost * BAL.tierCost[k], icon: 'monkey:' + i, tier: k, kind: 'monkey',
     desc: `${m.name}s deal x2 damage.`, eff: { type: i, mul: 2 }, cond: () => S.monkeys[i] >= t, req: `Own ${t} ${m.name}${t > 1 ? 's' : ''}`
   })));
-  const U = (id, name, cost, icon, desc, eff, cond, req, kind) => UPGRADES.push({ id, name, cost: cost * BAL.upCost, icon, desc, eff, cond, req, kind: kind || 'misc' });
+  const U = (id, name, cost, icon, desc, eff, cond, req, kind, tier) => UPGRADES.push({ id, name, cost: cost * BAL.upCost, icon, desc, eff, cond, req, kind: kind || 'misc', tier });
   const tapAt = [15, 250, 1200, 4000, 10000, 25000, 60000, 150000];
   [['Calloused Knuckles', 500], ['Egg-ucated Strikes', 3500], ['Pressure Points', 9e4], ['Shell Physics', 3e6], ['Quantum Knock', 1.5e8], ['Tap of the Titans', 1e10], ['Finger of God', 1e12], ['The Ultimate Poke', 1.5e14]]
-    .forEach(([n, c], k) => U('tap' + k, n, c, 'fist', 'Taps deal x2 damage.', { tapMul: 2 }, () => S.stats.taps >= tapAt[k], `Tap the egg ${fmt(tapAt[k])} times`, 'tap'));
+    .forEach(([n, c], k) => U('tap' + k, n, c, 'fist', 'Taps deal x2 damage.', { tapMul: 2 }, () => S.stats.taps >= tapAt[k], `Tap the egg ${fmt(tapAt[k])} times`, 'tap', k));
   const tdAt = [15, 50, 120, 250];
   [['Monkey See', 5e4, .01], ['Monkey Do', 2e6, .01], ['Monkey Mind-Meld', 1.5e8, .01], ['Hivemind Hands', 2e10, .02]]
-    .forEach(([n, c, p], k) => U('tdps' + k, n, c, 'monkey', `Taps also deal +${p * 100}% of monkey DPS.`, { tapDps: p }, () => totalMonkeys() >= tdAt[k], `Own ${tdAt[k]} monkeys`, 'tap'));
+    .forEach(([n, c, p], k) => U('tdps' + k, n, c, 'paw', `Taps also deal +${p * 100}% of monkey DPS.`, { tapDps: p }, () => totalMonkeys() >= tdAt[k], `Own ${tdAt[k]} monkeys`, 'tap', k));
   const crAt = [10, 150, 1500, 8000];
   [['Lucky Rabbit Foot', 5000, .02], ['Weak Spot Radar', 8e5, .03], ['Third Eye', 1.2e8, .04], ['Fate Breaker', 3e10, .05]]
-    .forEach(([n, c, p], k) => U('crit' + k, n, c, 'eye', `+${p * 100}% critical chance.`, { crit: p }, () => S.stats.crits >= crAt[k], `Land ${fmt(crAt[k])} critical hits`, 'tap'));
+    .forEach(([n, c, p], k) => U('crit' + k, n, c, 'eye', `+${p * 100}% critical chance.`, { crit: p }, () => S.stats.crits >= crAt[k], `Land ${fmt(crAt[k])} critical hits`, 'tap', k));
   const cmAt = [60, 1000, 6000];
   [['Sharp Edges', 9e4, 1.5], ['Explosive Tips', 2e7, 1.5], ['Supernova Strikes', 8e9, 2]]
-    .forEach(([n, c, p], k) => U('cdm' + k, n, c, 'bomb', `Critical damage x${p}.`, { critMul: p }, () => S.stats.crits >= cmAt[k], `Land ${fmt(cmAt[k])} critical hits`, 'tap'));
+    .forEach(([n, c, p], k) => U('cdm' + k, n, c, 'bomb', `Critical damage x${p}.`, { critMul: p }, () => S.stats.crits >= cmAt[k], `Land ${fmt(cmAt[k])} critical hits`, 'tap', k));
   const duAt = [4, 15, 30, 50, 75, 100];
   [['Dust Pan', 2500, 1.1], ['Shop-Vac 3000', 2.5e5, 1.15], ['Dust Bunnies', 4e7, 1.2], ['Cosmic Hoover', 1e10, 1.25], ['Black Hole Bag', 4e12, 1.3], ['Pocket Dimension', 2e15, 1.35]]
-    .forEach(([n, c, p], k) => U('dust' + k, n, c, 'gem', `Dust gains +${Math.round((p - 1) * 100)}%.`, { dustMul: p }, () => S.maxLayer >= duAt[k], `Reach layer ${duAt[k]}`, 'dust'));
+    .forEach(([n, c, p], k) => U('dust' + k, n, c, 'gem', `Dust gains +${Math.round((p - 1) * 100)}%.`, { dustMul: p }, () => S.maxLayer >= duAt[k], `Reach layer ${duAt[k]}`, 'dust', k));
   const maAt = [25, 75, 150, 300, 500, 800];
   [['Banana Smoothies', 1e5, 1.1], ['Team Building Retreat', 1.2e7, 1.1], ['Monkey Motivational Posters', 2e9, 1.15], ['Synergy!!!', 4e11, 1.15], ['Galactic Payroll', 8e13, 1.2], ['Union Contract', 2e16, 1.2]]
-    .forEach(([n, c, p], k) => U('mall' + k, n, c, 'banana', `All monkeys +${Math.round((p - 1) * 100)}% damage.`, { monkeyAll: p }, () => totalMonkeys() >= maAt[k], `Own ${maAt[k]} monkeys`, 'monkey'));
+    .forEach(([n, c, p], k) => U('mall' + k, n, c, 'banana', `All monkeys +${Math.round((p - 1) * 100)}% damage.`, { monkeyAll: p }, () => totalMonkeys() >= maAt[k], `Own ${maAt[k]} monkeys`, 'monkey', k));
   // depth charts: every boss layer unlocks a pricey but strong upgrade -> pushes you deeper
   for (let k = 1; k <= 30; k++) {
     const L = k * 10;
-    U('depth' + k, 'Depth Chart ' + ROMAN_N(k), layerHP(L) * BAL.depthCost / BAL.upCost, 'scroll', `All monkeys +${Math.round((BAL.depthMul - 1) * 100)}% damage.`, { monkeyAll: BAL.depthMul }, () => S.maxLayer > L, `Crack boss layer ${L}`, 'depth');
+    U('depth' + k, 'Depth Chart ' + ROMAN_N(k), layerHP(L) * BAL.depthCost / BAL.upCost, 'scroll', `All monkeys +${Math.round((BAL.depthMul - 1) * 100)}% damage.`, { monkeyAll: BAL.depthMul }, () => S.maxLayer > L, `Crack boss layer ${L}`, 'depth', Math.min(9, Math.floor((k - 1) / 3)));
   }
   const goAt = [1, 6, 20];
   [['Golden Bananas', 5e4, .9], ['Shiny Lure', 8e6, .9], ['Gilded Cage', 3e9, .9]]
-    .forEach(([n, c, p], k) => U('gold' + k, n, c, 'goldm', 'Golden Monkeys appear 10% more often and their buffs last 10% longer.', { goldFreq: p }, () => S.stats.golden >= goAt[k], `Catch ${goAt[k]} Golden Monkey${goAt[k] > 1 ? 's' : ''}`, 'gold'));
+    .forEach(([n, c, p], k) => U('gold' + k, n, c, 'goldm', 'Golden Monkeys appear 10% more often and their buffs last 10% longer.', { goldFreq: p }, () => S.stats.golden >= goAt[k], `Catch ${goAt[k]} Golden Monkey${goAt[k] > 1 ? 's' : ''}`, 'gold', k));
   const coAt = [40, 90];
   [['Rhythm Game Training', 6e4], ['Drum Solo', 2e7]]
-    .forEach(([n, c], k) => U('combo' + k, n, c, 'fire', 'Combo builds faster and decays slower.', { combo: 1 }, () => S.stats.maxCombo >= coAt[k], `Reach a ${coAt[k]}x combo`, 'tap'));
+    .forEach(([n, c], k) => U('combo' + k, n, c, 'fire', 'Combo builds faster and decays slower.', { combo: 1 }, () => S.stats.maxCombo >= coAt[k], `Reach a ${coAt[k]}x combo`, 'tap', k));
 })();
 UPGRADES.forEach(u => { const e = u.eff; u.badge = e.type !== undefined ? 'x2' : u.kind === 'depth' ? ROMAN_N(+u.id.slice(5)) : e.tapMul ? 'x' + e.tapMul : e.tapDps ? '+' + Math.round(e.tapDps * 100) + '%' : e.crit ? '+' + Math.round(e.crit * 100) + '%' : e.critMul ? 'x' + e.critMul : e.dustMul ? '+' + Math.round((e.dustMul - 1) * 100) + '%' : e.monkeyAll ? '+' + Math.round((e.monkeyAll - 1) * 100) + '%' : e.goldFreq ? '+10%' : e.combo ? 'UP' : ''; });
 function ROMAN_N(n) { const r = [['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]]; let s = ''; for (const [a, v] of r) while (n >= v) { s += a; n -= v; } return s; }
@@ -2895,22 +2900,490 @@ function drawBadge(x, text) {
   shape(x, pRect(bx, by, w, h, 2.4), '#ffd34e', { lw: 1, shade: false });
   x.fillStyle = '#2a1600'; x.fillText(text, bx + w / 2, by + h / 2 + .3);
 }
+/* ---- pixel-art pass: every icon is drawn as vector art, then snapped to a 32x32 grid,
+   hard alpha, and a shared 32-colour palette (Endesga 32), so all icons match the game's pixel look ---- */
+const PIX_PAL = ['be4a2f', 'd77643', 'ead4aa', 'e4a672', 'b86f50', '733e39', '3e2731', 'a22633', 'e43b44', 'f77622', 'feae34', 'fee761', '63c74d', '3e8948', '265c42', '193c3e', '124e89', '0099db', '2ce8f5', 'ffffff', 'c0cbdc', '8b9bb4', '5a6988', '3a4466', '262b44', '181425', 'ff0044', '68386c', 'b55088', 'f6757a', 'e8b796', 'c28569']
+  .map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+const PIX_MEMO = new Map();
+function pixNearest(r, g, b) {
+  const key = (r >> 2) << 12 | (g >> 2) << 6 | (b >> 2); let c = PIX_MEMO.get(key); if (c) return c;
+  let best = 1e9; for (const p of PIX_PAL) { const dr = r - p[0], dg = g - p[1], db = b - p[2], d = dr * dr * .3 + dg * dg * .59 + db * db * .11; if (d < best) { best = d; c = p; } }
+  PIX_MEMO.set(key, c); return c;
+}
+function pixelize(src, G = 32) {
+  const s = document.createElement('canvas'); s.width = s.height = G; const sx = s.getContext('2d', { willReadFrequently: true });
+  sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, G, G);
+  const im = sx.getImageData(0, 0, G, G), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
+    const a = d[i + 3] / 255, [r, g, b] = pixNearest(d[i] / a, d[i + 1] / a, d[i + 2] / a); d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+  }
+  sx.putImageData(im, 0, 0);
+  const out = document.createElement('canvas'); out.width = out.height = src.width; const ox = out.getContext('2d'); ox.imageSmoothingEnabled = false; ox.drawImage(s, 0, 0, src.width, src.height);
+  return out;
+}
 function iconCanvasFor(spec) {
   if (ICON.cache[spec]) return ICON.cache[spec].c;
   const [name, badge] = spec.split('|');
   const [c, x] = icCanvas();
   try {
-    if (name.startsWith('monkey:')) drawMonkeyPortrait(x, MONKEYS[+name.split(':')[1]] || MONKEYS[0]);
-    else if (name.startsWith('hero:')) drawMonkeyPortrait(x, HERO_BY_ID[name.split(':')[1]] || HEROES[0]);
-    else if (name.startsWith('cos:')) drawCosIcon(x, name.split(':')[1], name.split(':')[2]);
-    else if (name.startsWith('weapon:')) drawWeaponIcon(x, WEAPONS[+name.split(':')[1]] || WEAPONS[0]);
-    else if (name === 'monkey') drawMonkeyPortrait(x, MONKEYS[0]);
-    else (ICONS[name] || ICONS.star)(x);
-    if (badge) drawBadge(x, badge);
+    drawSpecInto(x, name); // in 3c-icons-more.js
   } catch (e) { console.warn('icon', spec, e); }
-  ICON.cache[spec] = { c, url: null }; return c;
+  // badges (UP, x2, ?) stay crisp on top of the pixel art
+  const px = pixelize(c); if (badge) { const bx = px.getContext('2d'); bx.save(); bx.scale(4, 4); bx.lineJoin = 'round'; bx.lineCap = 'round'; drawBadge(bx, badge); bx.restore(); }
+  ICON.cache[spec] = { c: px, url: null }; return px;
 }
 function glyphURL(spec) { iconCanvasFor(spec); const e = ICON.cache[spec]; if (!e.url) e.url = e.c.toDataURL(); return e.url; }
+
+/* ---------- v1.17 icon pass: one distinct icon per menu, skill, machine, tree node, relic, trip and trial ----------
+   Pixel-artist review of the old set: half the buttons shared art (fist x12, banana x11, scroll for both
+   Upgrades and Encyclopedia, the Settings button was a speaker, Monkey Storm reused the Thunderstorm cloud,
+   upgrade tiers were literally the monkey's own portrait). Rules for this set:
+   - every clickable thing gets its own silhouette; families (tap upgrades, dust upgrades...) share a motif
+     but sit on a coloured tier plate (bronze -> prism) so no two tiles in a list look alike
+   - all art is snapped to a 32px grid and the shared palette by pixelize() in 3b-icons.js */
+
+// draw any icon spec into a context (used by the cache and by composites)
+function drawSpecInto(x, name) {
+  if (name.startsWith('tier:')) { const p = name.split(':'), k = +p[1]; drawTierPlate(x, k); subIcon(x, p.slice(2).join(':'), .74, 0, -.4); return; }
+  if (name.startsWith('monkey:')) drawMonkeyPortrait(x, MONKEYS[+name.split(':')[1]] || MONKEYS[0]);
+  else if (name.startsWith('hero:')) drawMonkeyPortrait(x, HERO_BY_ID[name.split(':')[1]] || HEROES[0]);
+  else if (name.startsWith('cos:')) drawCosIcon(x, name.split(':')[1], name.split(':')[2]);
+  else if (name.startsWith('weapon:')) drawWeaponIcon(x, WEAPONS[+name.split(':')[1]] || WEAPONS[0]);
+  else if (name === 'monkey') drawMonkeyPortrait(x, MONKEYS[0]);
+  else (ICONS[name] || ICONS.star)(x);
+}
+function subIcon(x, name, s = 1, dx = 0, dy = 0, rot = 0) { x.save(); x.translate(12 + dx, 12 + dy); if (rot) x.rotate(rot); x.scale(s, s); x.translate(-12, -12); drawSpecInto(x, name); x.restore(); }
+function burst(x, cx, cy, R, r, n, col, rot = 0) { shape(x, pPoly(starPts(cx, cy, R, r, n, rot)), col, { shade: false, lw: 1 }); }
+function speedLines(x, lines, col = '#ffffff') { for (const [a, b, c, d] of lines) oline(x, [[a, b], [c, d]], col, .9); }
+const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const RAMP = { steel: ['#262b44', '#5a6988', '#c0cbdc', '#ffffff'], gold: ['#733e39', '#f77622', '#feae34', '#fee761'], stone: ['#3e2731', '#8b9bb4', '#c28569', '#ead4aa'], gloom: ['#262b44', '#3a4466', '#5a6988', '#8b9bb4'], bone: ['#3e2731', '#c28569', '#ead4aa', '#ffffff'], dusk: ['#3e2731', '#733e39', '#b86f50', '#e4a672'] };
+// redraw an existing icon in a material ramp (steel fist, golden monkey, stone banana); outlines stay dark
+function recolor(x, spec, ramp, s = 1, dx = 0, dy = 0) {
+  const c = document.createElement('canvas'); c.width = c.height = 96; const t = c.getContext('2d', { willReadFrequently: true }); t.scale(4, 4); t.lineJoin = 'round'; t.lineCap = 'round';
+  subIcon(t, spec, s, dx, dy);
+  const im = t.getImageData(0, 0, 96, 96), d = im.data, R = RAMP[ramp].map(hexRGB);
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue; const L = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; if (L < .17) continue;
+    const f = Math.min(.999, (L - .17) / .83) * (R.length - 1), k = Math.floor(f), u = f - k;
+    for (let j = 0; j < 3; j++) d[i + j] = R[k][j] + (R[k + 1][j] - R[k][j]) * u;
+  }
+  t.putImageData(im, 0, 0); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0); x.restore();
+}
+const TIER_COL = ['#b86f50', '#c0cbdc', '#fee761', '#63c74d', '#0099db', '#b55088', '#e43b44', '#3a4466', '#2ce8f5', '#ffffff'];
+function drawTierPlate(x, k) {
+  k = Math.max(0, Math.min(9, k | 0)); const col = TIER_COL[k];
+  shape(x, pRect(1, 1, 22, 22, 5), col, { sd: .25, hl: .55, after: k === 9 ? x => { const g = x.createLinearGradient(1, 1, 23, 23); ['#e43b44', '#feae34', '#fee761', '#63c74d', '#2ce8f5', '#b55088'].forEach((c, i) => g.addColorStop(i / 5, c)); x.fillStyle = g; x.fillRect(0, 0, 24, 24); } : null });
+  shape(x, pRect(3.2, 3.2, 17.6, 17.6, 3.4), k === 9 ? '#262b44' : darken(col, k === 2 ? .62 : k === 8 ? .7 : .55), { shade: false, lw: .7 });
+  if (k >= 7) { sparkle(x, 3.4, 3.4, 2.2, k === 9 ? '#2ce8f5' : '#fee761'); sparkle(x, 20.6, 20.6, 1.8, k === 9 ? '#f6757a' : '#fee761'); }
+}
+
+Object.assign(ICONS, {
+  /* ---- menu ---- */
+  troop(x) { recolor(x, 'monkey', 'dusk', .52, -6.6, -3.6); recolor(x, 'monkey', 'dusk', .52, 6.6, -3.6); subIcon(x, 'monkey:0', .7, 0, 3.4); },
+  levelup(x) {
+    shape(x, pRect(4.5, 18.8, 15, 3.4, 1.2), '#feae34');
+    const chev = dy => pPoly([[12, 2.5 + dy], [21, 11 + dy], [16.6, 11 + dy], [12, 6.8 + dy], [7.4, 11 + dy], [3, 11 + dy]]);
+    shape(x, chev(6.6), '#3e8948'); shape(x, chev(0), '#63c74d', { gloss: [9, 6.6, 1.8, .7] });
+    sparkle(x, 20.4, 3.4, 2.6, '#fee761');
+  },
+  book(x) {
+    shape(x, pPoly([[1, 6.5], [12, 8.8], [23, 6.5], [23, 20.6], [12, 22.8], [1, 20.6]]), '#68386c');
+    shape(x, pPoly([[2.4, 4.4], [11.6, 6.6], [11.6, 20.6], [2.4, 18.6]]), '#fff8ec', { sd: .12 });
+    shape(x, pPoly([[21.6, 4.4], [12.4, 6.6], [12.4, 20.6], [21.6, 18.6]]), '#ead4aa', { sd: .12 });
+    x.strokeStyle = 'rgba(90,60,40,.7)'; x.lineWidth = .7; x.beginPath();
+    for (let k = 0; k < 4; k++) { x.moveTo(4, 7.8 + k * 2.7); x.lineTo(10, 9.2 + k * 2.7); x.moveTo(14, 9.2 + k * 2.7); x.lineTo(19, 8 + k * 2.7); } x.stroke();
+    shape(x, pPoly([[16, 7.6], [18.2, 7.1], [18.2, 23], [17.1, 21.6], [16, 23]]), '#e43b44', { lw: .9, shade: false });
+  },
+  tools(x) {
+    oline(x, [[6, 6], [13.6, 13.6]], '#c0cbdc', 1.2);
+    oline(x, [[14, 14], [19.4, 19.4]], '#e43b44', 3.4); x.strokeStyle = '#f6757a'; x.lineWidth = .9; x.beginPath(); x.moveTo(14.8, 13.4); x.lineTo(18.8, 17.4); x.stroke();
+    oline(x, [[4.6, 19.4], [15, 9]], '#8b9bb4', 2.6);
+    shape(x, pCirc(16.8, 7.2, 4.4), '#c0cbdc', { gloss: [15.4, 5.8, 1.1, .7] });
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); pPoly([[15.8, 6.2], [17.8, 8.2], [23.4, 2.6], [21.4, .6]])(x); x.fill(); x.restore();
+    x.strokeStyle = ICON.OUT; x.lineWidth = 1; x.beginPath(); x.moveTo(20.4, 1.8); x.lineTo(15.8, 6.2); x.lineTo(17.8, 8.2); x.lineTo(22.2, 3.8); x.stroke();
+    shape(x, pCirc(4.8, 19.2, 1.3), '#181425', { shade: false, lw: .7 });
+  },
+  ytree(x) {
+    shape(x, pEll(12, 21.6, 8.4, 1.8), '#265c42', { shade: false, lw: 1 });
+    shape(x, pPoly([[10.2, 21.5], [13.8, 21.5], [13, 14], [15.8, 11], [14.6, 10.2], [12, 12.6], [9.4, 10], [8.2, 10.8], [11, 14]]), '#733e39', { sd: .25 });
+    shape(x, pMany(pCirc(12, 7.4, 5.8), pCirc(6.4, 10.4, 4.1), pCirc(17.6, 10.4, 4.1)), '#63c74d', { outlineFirst: true, gloss: [9.6, 4.8, 1.8, 1] });
+    for (const [a, b] of [[7.2, 10.8], [12.6, 6.2], [16.8, 11.4]]) { shape(x, pCirc(a, b, 2.2), '#ffffff', { lw: .8, shade: false }); shape(x, pCirc(a + .2, b + .1, 1.05), '#feae34', { lw: 0, shade: false }); }
+    sparkle(x, 20.8, 3.2, 2.3, '#fee761');
+  },
+  herocape(x) {
+    shape(x, x => { x.moveTo(7, 3.5); x.lineTo(17, 3.5); x.quadraticCurveTo(19, 13, 22, 21.5); x.quadraticCurveTo(18, 19.5, 16, 21.8); x.quadraticCurveTo(14, 19.6, 12, 22); x.quadraticCurveTo(10, 19.6, 8, 21.8); x.quadraticCurveTo(6, 19.5, 2, 21.5); x.quadraticCurveTo(5, 13, 7, 3.5); x.closePath(); }, '#e43b44', { gloss: [8.4, 9, 1, 3.4] });
+    x.strokeStyle = 'rgba(80,10,30,.55)'; x.lineWidth = .8; x.beginPath(); x.moveTo(9.4, 8); x.quadraticCurveTo(8.8, 15, 7.6, 20.6); x.moveTo(14.6, 8); x.quadraticCurveTo(15.2, 15, 16.4, 20.6); x.stroke();
+    shape(x, pRect(5.4, 2, 13.2, 3.4, 1.6), '#feae34');
+    shape(x, pCirc(12, 12.4, 3.9), '#feae34', { lw: .9 }); shape(x, pPoly(starPts(12, 12.6, 2.9, 1.2)), '#fff6b0', { lw: .6, shade: false });
+  },
+  amulet(x) {
+    x.strokeStyle = ICON.OUT; x.lineWidth = 2.8; x.beginPath(); x.moveTo(4, 1.6); x.quadraticCurveTo(5, 11, 12, 11.5); x.quadraticCurveTo(19, 11, 20, 1.6); x.stroke();
+    x.strokeStyle = '#feae34'; x.lineWidth = 1.2; x.setLineDash([1.4, .8]); x.stroke(); x.setLineDash([]);
+    shape(x, pPoly([[12, 9.4], [18.6, 14.6], [12, 22.6], [5.4, 14.6]]), '#feae34', { gloss: [9.4, 13, 1, 1.5] });
+    shape(x, pPoly([[12, 12], [15.6, 14.8], [12, 19.4], [8.4, 14.8]]), '#b55088', { lw: .8, gloss: [11, 14, .7, 1.1] });
+    sparkle(x, 19, 19.6, 2.2);
+  },
+  satchel(x) {
+    x.strokeStyle = ICON.OUT; x.lineWidth = 3; x.beginPath(); x.moveTo(6.5, 9); x.quadraticCurveTo(6.5, 2, 12, 2); x.quadraticCurveTo(17.5, 2, 17.5, 9); x.stroke();
+    x.strokeStyle = '#733e39'; x.lineWidth = 1.3; x.stroke();
+    shape(x, pRect(3, 7.5, 18, 14.5, 3), '#b86f50', { gloss: [6.4, 10, 1.6, 1] });
+    shape(x, x => { x.moveTo(3, 10.5); x.quadraticCurveTo(3, 7.5, 6, 7.5); x.lineTo(18, 7.5); x.quadraticCurveTo(21, 7.5, 21, 10.5); x.lineTo(21, 13); x.quadraticCurveTo(12, 16.4, 3, 13); x.closePath(); }, '#d77643');
+    shape(x, pRect(10.2, 12.2, 3.6, 3.6, .8), '#feae34', { lw: .9 });
+    subIcon(x, 'banana', .32, 5, 5.6);
+  },
+  /* ---- skills ---- */
+  frenzy(x) {
+    burst(x, 13, 12, 11.6, 7, 10, '#e43b44', .2); burst(x, 13, 12, 8.4, 5.4, 10, '#f77622', .5);
+    subIcon(x, 'fist', .76, 1.2, .2);
+    speedLines(x, [[1.4, 7, 4.8, 7], [.8, 12, 4.2, 12], [1.4, 17, 4.8, 17]]);
+  },
+  bananarush(x) {
+    shape(x, pPoly([[14.6, 1], [8.6, 10.6], [12.2, 10.6], [9.6, 18], [17.6, 7.6], [13.8, 7.6], [16.6, 1]]), '#2ce8f5', { lw: 1, shade: false });
+    subIcon(x, 'banana', .78, 2.4, 1.6, -.12);
+    speedLines(x, [[1.2, 9.6, 5, 9.6], [.8, 13.8, 4.6, 13.8], [1.6, 18, 5.4, 18]], '#fee761');
+  },
+  fever(x) {
+    shape(x, x => { x.moveTo(3.6, 20); x.quadraticCurveTo(1.6, 12, 6.2, 7.6); x.quadraticCurveTo(6.4, 11.6, 9, 12.4); x.quadraticCurveTo(8.4, 5.6, 13, 1.6); x.quadraticCurveTo(13, 7.6, 16, 9.4); x.quadraticCurveTo(16.8, 6.4, 18.2, 5.2); x.quadraticCurveTo(22.8, 12, 20.4, 20); x.closePath(); }, '#e43b44', { shade: false, after: x => { x.fillStyle = '#f77622'; x.beginPath(); x.moveTo(6, 21); x.quadraticCurveTo(5, 14, 9, 11); x.quadraticCurveTo(10, 14, 12.6, 9); x.quadraticCurveTo(15, 13, 16.6, 11.6); x.quadraticCurveTo(19.4, 15, 18.4, 21); x.closePath(); x.fill(); } });
+    shape(x, pEll(12, 20.6, 7.4, 2.3), '#f77622', { shade: false, lw: 1 }); shape(x, pEll(12, 18.4, 7.4, 2.3), '#feae34', { shade: false, lw: 1 });
+    shape(x, pCirc(12, 12, 5.8), '#feae34', { gloss: [9.8, 10, 1.5, .9], after: x => { x.strokeStyle = 'rgba(150,70,0,.6)'; x.lineWidth = .7; x.beginPath(); x.arc(12, 12, 3.9, 0, TAU); x.stroke(); } });
+    sparkle(x, 19.6, 3.4, 2.4, '#fee761');
+  },
+  megabomb(x) {
+    burst(x, 18.6, 4.6, 5.6, 2.4, 8, '#feae34'); burst(x, 18.6, 4.6, 3, 1.4, 8, '#ffffff');
+    subIcon(x, 'bomb', 1.06, -.6, .9);
+    shape(x, pMany(pCirc(11.2, 14.8, 3.2), pRect(9.4, 16.4, 3.6, 2.8, .6)), '#ffffff', { lw: .8, shade: false });
+    x.fillStyle = '#181425'; x.fillRect(9.7, 14.2, 1.3, 1.4); x.fillRect(11.5, 14.2, 1.3, 1.4); x.fillRect(10.6, 17.4, .6, 1.4);
+  },
+  mstorm(x) {
+    const bolt = (ox, oy) => shape(x, pPoly([[9 + ox, 13 + oy], [5.6 + ox, 19.4 + oy], [8.6 + ox, 19.4 + oy], [6.6 + ox, 23.2 + oy], [12.6 + ox, 16.6 + oy], [9.6 + ox, 16.6 + oy], [11.8 + ox, 13 + oy]]), '#fee761', { lw: 1, shade: false });
+    bolt(0, -.2); bolt(8.4, -1.6);
+    shape(x, pMany(pCirc(7, 10.4, 4.6), pCirc(12.4, 7.2, 6), pCirc(17.6, 10.6, 4.4), pRect(6.4, 9.6, 11.6, 5.4, 1.6)), '#68386c', { outlineFirst: true, sd: .2, hl: .28 });
+    x.globalAlpha = .9; shape(x, pMany(pCirc(8.6, 8.6, 1.4), pCirc(15.8, 8.6, 1.4), pEll(12.2, 9.8, 3.4, 3)), '#c0cbdc', { lw: .7, shade: false }); x.globalAlpha = 1;
+    x.fillStyle = '#181425'; x.fillRect(10.6, 9, 1, 1.2); x.fillRect(13, 9, 1, 1.2); x.fillRect(11.4, 11.2, 1.6, .7);
+  },
+  /* ---- machines ---- */
+  robot(x) {
+    oline(x, [[12, 4.6], [12, 2]], '#8b9bb4', 1); shape(x, pCirc(12, 2, 1.5), '#e43b44', { lw: .8, shade: false });
+    shape(x, pRect(2.4, 8, 2.4, 4.8, 1), '#8b9bb4', { lw: .8 }); shape(x, pRect(19.2, 8, 2.4, 4.8, 1), '#8b9bb4', { lw: .8 });
+    shape(x, pRect(4.5, 4.6, 15, 11.4, 2.4), '#c0cbdc', { gloss: [7.6, 7, 1.6, .8] });
+    shape(x, pRect(6.6, 7.2, 10.8, 5, 1.6), '#181425', { shade: false, lw: .8 });
+    x.fillStyle = '#2ce8f5'; x.fillRect(8, 8.6, 2.6, 2.2); x.fillRect(13.4, 8.6, 2.6, 2.2);
+    shape(x, pRect(8.4, 15.6, 7.2, 2.6, .8), '#8b9bb4');
+    shape(x, pRect(10.5, 17.6, 3, 5, 1.4), '#c0cbdc');
+    x.fillStyle = '#fee761'; x.fillRect(7, 21.4, 2, 1); x.fillRect(15, 21.4, 2, 1);
+  },
+  contract(x) {
+    shape(x, pRect(3.6, 2.4, 14.6, 19.4, 1), '#fff8ec', { sd: .12 });
+    x.strokeStyle = 'rgba(90,60,40,.65)'; x.lineWidth = .7; x.beginPath(); for (const y of [5.6, 8, 10.4, 12.8]) { x.moveTo(6, y); x.lineTo(y === 12.8 ? 11.6 : 15.8, y); } x.stroke();
+    x.strokeStyle = '#124e89'; x.lineWidth = .8; x.beginPath(); x.moveTo(5.6, 17.6); x.bezierCurveTo(7, 14.6, 8, 19.6, 9.4, 16.6); x.bezierCurveTo(10.2, 15.4, 10.6, 18.4, 12, 17); x.stroke();
+    shape(x, pPoly(starPts(17, 17.6, 5, 3.9, 12)), '#e43b44', { lw: 1 });
+    subIcon(x, 'banana', .34, 5, 5.6);
+  },
+  wand(x) {
+    oline(x, [[3.6, 20.4], [14.4, 9.6]], '#3a4466', 2.2); oline(x, [[12.4, 11.6], [14.4, 9.6]], '#ffffff', 2.2);
+    shape(x, pPoly(starPts(16.8, 7.2, 5.8, 2.5)), '#fee761', { gloss: [15.2, 5.4, 1, .6] });
+    sparkle(x, 21.2, 14.4, 2.2, '#2ce8f5'); sparkle(x, 8.6, 3.6, 1.9, '#b55088'); sparkle(x, 20.4, 20.4, 1.4, '#fee761');
+  },
+  anvil(x) {
+    shape(x, pPoly([[1.6, 9], [20.6, 9], [20.6, 11.4], [16, 13.4], [16, 16], [18.6, 19.2], [6.4, 19.2], [9, 16], [9, 13.4], [6.4, 12.6], [1.6, 10.6]]), '#5a6988', { gloss: [12, 10, 4, .6] });
+    shape(x, pRect(5.4, 19, 14.2, 3.4, .8), '#3a4466');
+    sparkle(x, 8, 5, 2.6, '#feae34'); sparkle(x, 13.6, 3.4, 2, '#fee761'); sparkle(x, 19, 5.6, 1.6, '#f77622');
+  },
+  clipboard(x) {
+    shape(x, pRect(4, 3.4, 16, 19.2, 1.6), '#b86f50');
+    shape(x, pRect(6, 6, 12, 15, .6), '#fff8ec', { sd: .1, lw: .8 });
+    shape(x, pRect(8.4, 1.6, 7.2, 3.8, 1.2), '#c0cbdc');
+    for (let k = 0; k < 3; k++) { const y = 9.4 + k * 4; x.strokeStyle = '#3e8948'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(7.4, y); x.lineTo(8.4, y + 1); x.lineTo(10.2, y - 1.2); x.stroke(); x.strokeStyle = 'rgba(90,60,40,.65)'; x.lineWidth = .7; x.beginPath(); x.moveTo(11.4, y); x.lineTo(16.4, y); x.stroke(); }
+  },
+  flag(x) {
+    shape(x, pEll(7, 21.8, 5, 1.6), '#3e8948', { lw: 1, shade: false });
+    oline(x, [[6, 21.6], [6, 2.4]], '#733e39', 1.5);
+    shape(x, x => { x.moveTo(6.8, 3); x.quadraticCurveTo(11, 1.4, 14, 3.4); x.quadraticCurveTo(17, 5.4, 21.4, 3.6); x.lineTo(21.4, 12.2); x.quadraticCurveTo(17, 14, 14, 12); x.quadraticCurveTo(11, 10, 6.8, 11.6); x.closePath(); }, '#0099db', { gloss: [10, 5, 1.6, .6] });
+    shape(x, pMany(pEll(14, 8.6, 1.9, 1.6), pCirc(11.6, 6, .8), pCirc(13.4, 5.2, .8), pCirc(15.4, 5.4, .8), pCirc(17, 6.6, .8)), '#ffffff', { lw: 0, shade: false });
+  },
+  nest(x) {
+    shape(x, pEll(12, 12.4, 9.4, 2.8), '#3e2731', { shade: false, lw: 1 });
+    shape(x, pEll(12, 8.8, 4.6, 6), '#fbf8f0', { gloss: [10.2, 5.8, 1.1, 1.7] });
+    shape(x, x => { x.moveTo(21.8, 12.4); x.ellipse(12, 12.4, 9.8, 8.6, 0, 0, Math.PI); x.quadraticCurveTo(12, 16.4, 21.8, 12.4); x.closePath(); }, '#b86f50', { sd: .22, after: x => {
+      x.lineWidth = .7; for (const [c, o] of [['#733e39', 0], ['#e4a672', 1.3]]) { x.strokeStyle = c; x.beginPath(); for (let k = 0; k < 4; k++) { const y = 15.6 + k * 1.7 + o * .6; x.moveTo(3 + k * 1.4, y - 1); x.quadraticCurveTo(12, y + 2.6, 21 - k * 1.4, y - 1); } x.stroke(); } } });
+    oline(x, [[3.4, 12.6], [.6, 10.6]], '#b86f50', .9); oline(x, [[20.4, 13.4], [23.4, 11.2]], '#b86f50', .9); oline(x, [[9, 15], [6.6, 12.2]], '#e4a672', .7);
+  },
+
+  /* ---- yolk tree ---- */
+  awaken(x) {
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8; oline(x, [[12 + Math.cos(a) * 8.6, 12 + Math.sin(a) * 8.6], [12 + Math.cos(a) * 11, 12 + Math.sin(a) * 11]], '#fee761', 1.2); }
+    subIcon(x, 'yolk', .78);
+  },
+  ironfist(x) { recolor(x, 'fist', 'steel', .96); x.fillStyle = '#ffffff'; for (const [a, b] of [[7, 6.6], [10.4, 6.6], [13.8, 6.6], [17.2, 6.6]]) x.fillRect(a, b, .9, .9); sparkle(x, 20.6, 4, 2); },
+  crack(x) {
+    shape(x, pEll(12, 13, 7.8, 9.8), '#fbf8f0', { gloss: [9, 8, 1.6, 2.4] });
+    const pts = [[13.2, 3.4], [10.6, 8], [14.2, 10.6], [10, 14.6], [13.4, 17.2], [11, 22.6]];
+    x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.strokeStyle = ICON.OUT; x.lineWidth = 2.2; x.stroke(); x.strokeStyle = '#feae34'; x.lineWidth = .8; x.stroke();
+    shape(x, pPoly([[19.4, 3.6], [22.6, 5], [20.6, 7.4]]), '#fbf8f0', { lw: .8, shade: false }); shape(x, pPoly([[1.6, 7.4], [4.4, 6.2], [3.6, 9.6]]), '#fbf8f0', { lw: .8, shade: false });
+  },
+  rage(x) {
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) oline(x, [[12 + sx * 2.4, 12 + sy * 9.4], [12 + sx * 9.4, 12 + sy * 2.4]], '#e43b44', 2.4, [12 + sx * 2.6, 12 + sy * 2.6]);
+    sparkle(x, 12, 12, 2.6, '#f77622');
+  },
+  gauntlet(x) { recolor(x, 'fist', 'gold', .84, 0, 2.4); subIcon(x, 'crown', .46, 0, -8.2); sparkle(x, 3, 13, 1.8, '#fee761'); },
+  briefcase(x) {
+    x.strokeStyle = ICON.OUT; x.lineWidth = 3; x.strokeRect(8.6, 3.4, 6.8, 4.6); x.strokeStyle = '#733e39'; x.lineWidth = 1.2; x.strokeRect(8.6, 3.4, 6.8, 4.6);
+    shape(x, pRect(2.4, 7, 19.2, 13.8, 1.8), '#b86f50', { gloss: [6, 9.4, 2, .7] });
+    shape(x, pRect(2.4, 11.8, 19.2, 1.4, 0), '#733e39', { shade: false, lw: .7 });
+    shape(x, pRect(10.3, 10.6, 3.4, 3.6, .6), '#feae34', { lw: .9 });
+    subIcon(x, 'banana', .3, 5.4, 4.4);
+  },
+  rocket(x) {
+    shape(x, pPoly([[6.6, 14.8], [1.2, 22.8], [9.2, 17.4]]), '#f77622', { shade: false, lw: 1 }); shape(x, pPoly([[6.8, 15.8], [3.6, 20.6], [8.4, 17.2]]), '#fee761', { shade: false, lw: 0 });
+    shape(x, pPoly([[8.4, 12.4], [3.8, 12.2], [6.2, 15.8]]), '#e43b44', { lw: .9 }); shape(x, pPoly([[11.6, 15.6], [11.8, 20.2], [8.2, 17.8]]), '#e43b44', { lw: .9 });
+    shape(x, pEll(13, 11, 8.6, 3.8, -Math.PI / 4), '#ffffff', { gloss: [12, 9, 1, 2.4], after: x => { x.fillStyle = '#e43b44'; x.beginPath(); x.arc(20.4, 3.6, 4.4, 0, TAU); x.fill(); } });
+    shape(x, pCirc(14.2, 9.8, 2), '#0099db', { lw: .9, gloss: [13.6, 9.2, .6, .4] });
+  },
+  brain(x) {
+    shape(x, pMany(pCirc(7.6, 10, 5), pCirc(12.4, 7.4, 5.4), pCirc(16.6, 10.4, 5), pCirc(9.4, 14.6, 4.6), pCirc(15, 14.8, 4.6)), '#f6757a', { outlineFirst: true, gloss: [9, 6.2, 1.6, .8] });
+    x.strokeStyle = '#b55088'; x.lineWidth = .8; x.beginPath(); x.moveTo(12.4, 3.4); x.quadraticCurveTo(11.2, 11, 12.4, 19);
+    x.moveTo(5, 9); x.quadraticCurveTo(7.6, 8, 8.4, 11); x.moveTo(15.6, 6); x.quadraticCurveTo(17, 9, 19.6, 9); x.moveTo(8, 15); x.quadraticCurveTo(10, 13.4, 10.4, 16.6); x.moveTo(14.4, 13.4); x.quadraticCurveTo(16.4, 16.4, 18.4, 14.4); x.stroke();
+    sparkle(x, 2.4, 3, 1.8, '#2ce8f5'); sparkle(x, 21.6, 20.4, 1.8, '#2ce8f5'); sparkle(x, 3, 20.8, 1.4, '#fee761');
+  },
+  pricetag(x) {
+    oline(x, [[16.6, 7], [22.4, 1.2]], '#ead4aa', .8, [21, 5.6]);
+    shape(x, pPoly([[2.4, 11.4], [11, 2.8], [20.8, 3], [21, 12.8], [12.4, 21.4]]), '#feae34', { gloss: [12, 6, 2, .8] });
+    shape(x, pCirc(16.6, 7.2, 1.7), '#181425', { shade: false, lw: .8 });
+    oline(x, [[8.8, 15.2], [14, 10]], '#e43b44', .9);
+    shape(x, pCirc(9.6, 10.8, 1.3), '#e43b44', { lw: .7, shade: false }); shape(x, pCirc(13.4, 14.4, 1.3), '#e43b44', { lw: .7, shade: false });
+  },
+  clover(x) {
+    oline(x, [[12, 13], [15.4, 22.4]], '#3e8948', 1.3, [12.4, 19]);
+    const L = []; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; L.push(pCirc(12 + Math.cos(a) * 4.6, 10.6 + Math.sin(a) * 4.6, 3.9)); }
+    shape(x, pMany(...L), '#63c74d', { outlineFirst: true, gloss: [8.4, 6.8, 1.6, .9] });
+    x.strokeStyle = '#265c42'; x.lineWidth = .7; x.beginPath(); x.moveTo(6.4, 5); x.lineTo(17.6, 16.2); x.moveTo(17.6, 5); x.lineTo(6.4, 16.2); x.stroke();
+    sparkle(x, 20.6, 3, 2.2, '#fee761');
+  },
+  sunset(x) {
+    for (let i = 0; i < 7; i++) { const a = Math.PI + (i + .5) * Math.PI / 7; oline(x, [[12 + Math.cos(a) * 10, 14.6 + Math.sin(a) * 10], [12 + Math.cos(a) * 11.8, 14.6 + Math.sin(a) * 11.8]], '#fee761', .9); }
+    shape(x, x => { x.moveTo(3, 14.6); x.arc(12, 14.6, 9, Math.PI, 0); x.closePath(); }, '#f77622', { after: x => { x.fillStyle = '#feae34'; x.beginPath(); x.arc(12, 14.6, 6.2, Math.PI, 0); x.fill(); } });
+    x.strokeStyle = ICON.OUT; x.lineWidth = 1; x.beginPath(); x.moveTo(12, 14.4); x.lineTo(12, 9); x.moveTo(12, 14.4); x.lineTo(15.8, 12); x.stroke();
+    shape(x, pRect(1.6, 14.6, 20.8, 2.2, .4), '#124e89', { shade: false, lw: .9 });
+    shape(x, pRect(4.6, 18, 14.8, 1.8, .4), '#0099db', { shade: false, lw: .9 }); shape(x, pRect(7.8, 20.8, 8.4, 1.6, .4), '#0099db', { shade: false, lw: .9 });
+    x.fillStyle = '#fee761'; x.fillRect(9.4, 15.2, 5.2, .8); x.fillRect(10.4, 18.5, 3.2, .7);
+  },
+  vortex(x) {
+    const pts = []; for (let t = 0; t <= Math.PI * 3.4; t += .12) { const r = 1 + t * 1.02; pts.push([12 + Math.cos(t) * r, 12 + Math.sin(t) * r * .92]); }
+    const path = () => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); };
+    path(); x.strokeStyle = ICON.OUT; x.lineWidth = 3.6; x.stroke(); path(); x.strokeStyle = '#b55088'; x.lineWidth = 1.9; x.stroke(); path(); x.strokeStyle = '#f6757a'; x.lineWidth = .7; x.stroke();
+    for (const k of [18, 36, 58, 80]) { const p = pts[Math.min(k, pts.length - 1)]; shape(x, pPoly([[p[0], p[1] - 1.8], [p[0] + 1.4, p[1]], [p[0], p[1] + 1.8], [p[0] - 1.4, p[1]]]), '#feae34', { lw: .7, shade: false }); }
+    sparkle(x, 12, 12, 2.4);
+  },
+  midas(x) { recolor(x, 'monkey', 'gold', .92, 0, .6); sparkle(x, 3, 3.6, 2.2, '#fee761'); sparkle(x, 21, 19.6, 1.8, '#ffffff'); },
+  pillow(x) {
+    shape(x, x => { x.moveTo(2.6, 11.6); x.quadraticCurveTo(12, 8, 21.4, 11.6); x.quadraticCurveTo(23, 16.4, 21.4, 21.2); x.quadraticCurveTo(12, 23.4, 2.6, 21.2); x.quadraticCurveTo(1, 16.4, 2.6, 11.6); x.closePath(); }, '#c0cbdc', { gloss: [6.6, 13.4, 1.8, .8], after: x => { x.strokeStyle = 'rgba(90,105,136,.6)'; x.lineWidth = .7; x.beginPath(); x.moveTo(7, 16); x.quadraticCurveTo(12, 18.4, 17, 16); x.stroke(); } });
+    x.font = 'bold 7px "Pixelify Sans", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 2; x.strokeStyle = ICON.OUT;
+    for (const [s, a, b] of [['Z', 9, 5.4], ['z', 15, 3.6], ['z', 19.6, 1.8]]) { x.font = `bold ${s === 'Z' ? 7.4 : 5.4}px "Pixelify Sans", Arial, sans-serif`; x.strokeText(s, a, b); x.fillStyle = '#2ce8f5'; x.fillText(s, a, b); }
+  },
+  blueprint(x) {
+    shape(x, pRect(3, 4, 18.6, 16, 1), '#124e89', { sd: .1, after: x => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = .4; x.beginPath(); for (let k = 5.5; k < 22; k += 2.6) { x.moveTo(k, 4); x.lineTo(k, 20); } for (let k = 6; k < 20; k += 2.6) { x.moveTo(3, k); x.lineTo(21.6, k); } x.stroke(); } });
+    shape(x, pRect(1.6, 3, 2.8, 18, 1.3), '#0099db');
+    const g = []; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + .1, r = i % 2 ? 4.4 : 6, w = .18; g.push([13 + Math.cos(a - w) * r, 12 + Math.sin(a - w) * r], [13 + Math.cos(a + w) * r, 12 + Math.sin(a + w) * r]); }
+    x.beginPath(); pPoly(g)(x); x.moveTo(15, 12); x.arc(13, 12, 2, 0, TAU); x.strokeStyle = '#ffffff'; x.lineWidth = .9; x.stroke();
+  },
+  battery(x) {
+    shape(x, pRect(3.4, 6.4, 15.6, 11.4, 1.8), '#3a4466', { gloss: [6, 8, 1.6, .6] });
+    shape(x, pRect(18.8, 9.4, 2.6, 5.2, .8), '#8b9bb4', { lw: .9 });
+    for (let k = 0; k < 3; k++) shape(x, pRect(5.4 + k * 4.4, 8.4, 3.4, 7.4, .6), k < 2 ? '#63c74d' : '#3e8948', { lw: .7, shade: false });
+    shape(x, pPoly([[13, 1.4], [9.2, 7.6], [11.8, 7.6], [10.2, 12.4], [15.4, 5.6], [12.8, 5.6], [14.6, 1.4]]), '#fee761', { lw: .9, shade: false });
+  },
+  infinity(x) {
+    const path = () => { x.beginPath(); for (let i = 0; i <= 64; i++) { const t = i / 64 * TAU, d = 1 + Math.sin(t) ** 2, px = 12 + 9 * Math.cos(t) / d, py = 12.4 + 9 * Math.sin(t) * Math.cos(t) / d; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); };
+    path(); x.strokeStyle = ICON.OUT; x.lineWidth = 4.6; x.stroke(); path(); x.strokeStyle = '#0099db'; x.lineWidth = 2.6; x.stroke(); path(); x.strokeStyle = '#2ce8f5'; x.lineWidth = 1; x.stroke();
+    sparkle(x, 19.6, 4.6, 2.4); sparkle(x, 4.6, 19.4, 1.6, '#2ce8f5');
+  },
+  /* ---- relics ---- */
+  fossil(x) {
+    shape(x, pRect(1.6, 2.6, 20.8, 19.6, 4), '#8b9bb4', { sd: .25, after: x => { x.fillStyle = 'rgba(58,68,102,.5)'; for (const [a, b] of [[4, 6], [18, 18], [17, 5], [5, 19]]) x.fillRect(a, b, 1.2, 1.2); } });
+    recolor(x, 'banana', 'bone', .8, .2, .2);
+    x.strokeStyle = 'rgba(62,39,49,.75)'; x.lineWidth = .6; x.beginPath(); x.moveTo(7.8, 9.6); x.lineTo(9.2, 11); x.moveTo(11.4, 15.6); x.lineTo(12.6, 14.4); x.moveTo(15.4, 16.4); x.lineTo(16.6, 15.6); x.stroke();
+  },
+
+  knuckle(x) {
+    shape(x, pPoly([[4.6, 12.4], [19.4, 12.4], [16.8, 20.4], [7.2, 20.4]]), '#e4a672', { gloss: [8, 14, 2, .6] });
+    shape(x, pRect(1.8, 5.6, 20.4, 8.4, 3.6), '#feae34', { gloss: [5, 7.4, 2, .7] });
+    x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); for (const cx of [5.8, 10, 14.2, 18.4]) pCirc(cx, 9.8, 1.6)(x); x.fill(); x.restore();
+    x.strokeStyle = ICON.OUT; x.lineWidth = .9; x.beginPath(); for (const cx of [5.8, 10, 14.2, 18.4]) pCirc(cx, 9.8, 1.6)(x); x.stroke();
+    sparkle(x, 20.4, 3, 2.2);
+  },
+  /* ---- trips ---- */
+  palm(x) {
+    shape(x, pEll(12, 22, 9, 1.8), '#e4a672', { shade: false, lw: 1 });
+    oline(x, [[10.6, 21.6], [13.6, 8.6]], '#b86f50', 2.2, [10, 14]);
+    x.strokeStyle = '#733e39'; x.lineWidth = .6; x.beginPath(); for (const t of [.25, .45, .65]) { const px = lerp(10.6, 13.6, t) - 1, py = lerp(21.6, 8.6, t); x.moveTo(px - 1, py); x.lineTo(px + 1.4, py - .4); } x.stroke();
+    const L = []; for (const a of [-2.9, -2.2, -1.55, -.9, -.2]) L.push(pEll(13.6 + Math.cos(a) * 4.8, 8.4 + Math.sin(a) * 4.2 + 1.6, 5.2, 1.8, a + (a < -1.55 ? -.4 : .4)));
+    shape(x, pMany(...L), '#63c74d', { outlineFirst: true, gloss: [11, 5, 1.6, .6] });
+    shape(x, pMany(pEll(12.4, 10.8, 1.1, 1.9, .4), pEll(14.6, 11, 1.1, 1.9, -.4)), '#fee761', { lw: .7, shade: false });
+  },
+  pillar(x) {
+    shape(x, pRect(1.8, 19.4, 20.4, 3, .6), '#c0cbdc');
+    const col = (x0, top, broken) => {
+      shape(x, broken ? pPoly([[x0, top + 1], [x0 + 2, top], [x0 + 3.4, top + 1.6], [x0 + 5.4, top + .4], [x0 + 5.4, 19.4], [x0, 19.4]]) : pRect(x0, top, 5.4, 19.4 - top, 0), '#ead4aa', { sd: .2 });
+      x.strokeStyle = 'rgba(115,62,57,.5)'; x.lineWidth = .55; x.beginPath(); for (const d of [1.8, 3.6]) { x.moveTo(x0 + d, top + 2); x.lineTo(x0 + d, 18.8); } x.stroke();
+    };
+    col(4, 5.6, false); shape(x, pRect(2.6, 3, 8.2, 2.8, .6), '#c0cbdc');
+    col(14, 11.4, true);
+    shape(x, pPoly([[11.4, 2.4], [21.4, 4.4], [20.8, 6.8], [11, 5]]), '#c0cbdc', { lw: 1 });
+    oline(x, [[5, 18.6], [7.4, 14], [5.4, 10.4]], '#3e8948', .8); x.fillStyle = '#63c74d'; x.fillRect(7, 13, 1.4, 1.2); x.fillRect(4.6, 9.6, 1.4, 1.2);
+    shape(x, pPoly([[11, 21.2], [13.4, 18.6], [15.6, 19.8], [14.6, 22.2]]), '#ead4aa', { lw: .9 });
+  },
+
+  volcano(x) {
+    shape(x, pMany(pCirc(10, 3.6, 2.4), pCirc(13.4, 2.6, 2), pCirc(15.4, 4.6, 1.8)), '#8b9bb4', { outlineFirst: true, shade: false });
+    shape(x, pPoly([[1.2, 22.4], [8.4, 9], [15.6, 9], [22.8, 22.4]]), '#733e39', { after: x => { x.fillStyle = '#f77622'; x.beginPath(); x.moveTo(9, 9); x.lineTo(15, 9); x.lineTo(16.4, 14); x.lineTo(14.6, 13); x.lineTo(13.6, 18); x.lineTo(12, 12.6); x.lineTo(10.4, 16); x.lineTo(10, 11.6); x.lineTo(8, 13.4); x.closePath(); x.fill(); } });
+    shape(x, pEll(12, 9, 3.6, 1.4), '#e43b44', { lw: .9, shade: false });
+    shape(x, pEll(12, 6.8, 2, 2.6), '#fbf8f0', { lw: .8 });
+    for (const [a, b] of [[5.4, 7], [18.8, 7.4], [17.4, 2]]) shape(x, pCirc(a, b, 1.1), '#f77622', { lw: .7, shade: false });
+  },
+  portal(x) {
+    shape(x, pEll(12, 12, 8.8, 10.4), '#68386c', { after: x => { for (const [r, c] of [[7, '#b55088'], [5.2, '#3a4466'], [3.4, '#262b44'], [1.8, '#181425']]) { x.fillStyle = c; x.beginPath(); x.ellipse(12, 12.4, r * .85, r, 0, 0, TAU); x.fill(); } } });
+    x.strokeStyle = '#2ce8f5'; x.lineWidth = .8; x.beginPath(); x.arc(12, 12, 10.6, -2.4, -1.2); x.moveTo(12 + 10.6 * Math.cos(.8), 12 + 10.6 * Math.sin(.8)); x.arc(12, 12, 10.6, .8, 2); x.stroke();
+    sparkle(x, 3, 3.4, 1.8, '#fee761'); sparkle(x, 21, 20, 1.6); sparkle(x, 12.4, 12.4, 1.2, '#f6757a');
+  },
+  /* ---- trials ---- */
+  nohands(x) {
+    subIcon(x, 'fist', .78, 0, .6);
+    x.strokeStyle = ICON.OUT; x.lineWidth = 4.4; x.beginPath(); x.arc(12, 12, 9.8, 0, TAU); x.moveTo(5.1, 5.1); x.lineTo(18.9, 18.9); x.stroke();
+    x.strokeStyle = '#e43b44'; x.lineWidth = 2.4; x.beginPath(); x.arc(12, 12, 9.8, 0, TAU); x.moveTo(5.1, 5.1); x.lineTo(18.9, 18.9); x.stroke();
+  },
+  lonely(x) {
+    recolor(x, 'monkey', 'gloom', .74, 0, 4.4);
+    shape(x, pMany(pCirc(8.6, 5, 2.8), pCirc(12.4, 3.6, 3.4), pCirc(16, 5.2, 2.6), pRect(8.4, 4.4, 7.8, 3.2, 1)), '#8b9bb4', { outlineFirst: true, shade: false });
+    x.fillStyle = '#0099db'; for (const [a, b] of [[9, 9.6], [12.4, 10.6], [15.6, 9.4]]) x.fillRect(a, b, .9, 1.8);
+    x.fillStyle = '#2ce8f5'; x.fillRect(9.4, 18.4, .9, 1.6);
+  },
+  villain(x) {
+    shape(x, pRect(7, 1.6, 10, 9, .6), '#5a6988', { gloss: [9, 4, .8, 2] });
+    shape(x, pRect(7, 7.6, 10, 1.8, 0), '#e43b44', { lw: .7, shade: false });
+    shape(x, pRect(3.2, 10, 17.6, 2.6, 1.2), '#5a6988');
+    shape(x, pRect(5.6, 12.4, 12.8, 5.6, 2.4), '#3a4466', { shade: false, lw: .8 });
+    x.fillStyle = '#e43b44'; x.fillRect(7.8, 14, 2.6, 1.2); x.fillRect(13.6, 14, 2.6, 1.2); x.fillStyle = '#fee761'; x.fillRect(8.6, 14.2, .8, .8); x.fillRect(14.4, 14.2, .8, .8);
+    shape(x, x => { x.moveTo(12, 18.6); x.quadraticCurveTo(8, 17, 6, 19.4); x.quadraticCurveTo(4, 21.6, 3, 19); x.quadraticCurveTo(4, 22.8, 7, 21.4); x.quadraticCurveTo(9.6, 20.4, 12, 20.6); x.quadraticCurveTo(14.4, 20.4, 17, 21.4); x.quadraticCurveTo(20, 22.8, 21, 19); x.quadraticCurveTo(20, 21.6, 18, 19.4); x.quadraticCurveTo(16, 17, 12, 18.6); x.closePath(); }, '#c28569', { lw: .9, gloss: [8, 19.4, 1.2, .5] });
+  },
+  heart(x) {
+    const hp = (cx, cy, s) => x => { x.moveTo(cx, cy + 6.6 * s); x.bezierCurveTo(cx - 9 * s, cy + .4 * s, cx - 6 * s, cy - 6.6 * s, cx, cy - 2.6 * s); x.bezierCurveTo(cx + 6 * s, cy - 6.6 * s, cx + 9 * s, cy + .4 * s, cx, cy + 6.6 * s); x.closePath(); };
+    shape(x, hp(11.4, 12.6, 1.18), '#f6757a', { gloss: [7.6, 9, 1.6, 1.1] });
+    shape(x, hp(19, 5, .42), '#ff0044', { lw: .8 }); shape(x, hp(4, 19.4, .34), '#b55088', { lw: .7 });
+    sparkle(x, 20.6, 18.4, 2); sparkle(x, 3.4, 4, 1.6, '#fee761');
+  },
+  inflate(x) {
+    subIcon(x, 'coin', .66, -3.4, 3.6);
+    shape(x, pPoly([[17.4, 1.6], [23, 8.4], [19.6, 8.4], [19.6, 18], [15.2, 18], [15.2, 8.4], [11.8, 8.4]]), '#e43b44', { gloss: [16.4, 6, .8, 1.4] });
+  },
+  stopwatch(x) {
+    shape(x, pRect(10.2, 1.2, 3.6, 2.8, .6), '#8b9bb4', { lw: .9 }); shape(x, pRect(17.6, 4.4, 2.6, 2.2, .5), '#8b9bb4', { lw: .8 });
+    shape(x, pCirc(12.6, 13.6, 8.6), '#c0cbdc', { gloss: [9.6, 9.6, 1.6, 1] });
+    shape(x, pCirc(12.6, 13.6, 6.4), '#ffffff', { lw: .8, sd: .1 });
+    x.strokeStyle = 'rgba(58,68,102,.8)'; x.lineWidth = .7; x.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; x.moveTo(12.6 + Math.cos(a) * 5, 13.6 + Math.sin(a) * 5); x.lineTo(12.6 + Math.cos(a) * 6, 13.6 + Math.sin(a) * 6); } x.stroke();
+    x.strokeStyle = '#e43b44'; x.lineWidth = 1.1; x.beginPath(); x.moveTo(12.6, 13.6); x.lineTo(15.8, 9.6); x.stroke();
+    speedLines(x, [[.6, 10.6, 2.8, 10.6], [.4, 14, 2.6, 14], [.8, 17.4, 3, 17.4]]);
+  },
+  lotus(x) {
+    shape(x, pEll(12, 20, 9.6, 2.4), '#3e8948', { lw: 1, gloss: [8, 19.4, 2, .5] });
+    shape(x, pEll(6.6, 14.4, 2.6, 5.6, -1), '#b55088', { lw: .9 }); shape(x, pEll(17.4, 14.4, 2.6, 5.6, 1), '#b55088', { lw: .9 });
+    shape(x, pEll(9, 13.2, 2.6, 6, -.45), '#f6757a', { lw: .9 }); shape(x, pEll(15, 13.2, 2.6, 6, .45), '#f6757a', { lw: .9 });
+    shape(x, pEll(12, 12, 2.8, 6.6), '#f6757a', { lw: .9, gloss: [11.2, 9.6, .7, 1.8] });
+    x.strokeStyle = ICON.OUT; x.lineWidth = 2; x.beginPath(); x.arc(12, 3.2, 2.4, 0, TAU); x.stroke(); x.strokeStyle = '#fee761'; x.lineWidth = .9; x.stroke();
+  },
+  /* ---- small action-button glyphs ---- */
+  floppy(x) {
+    shape(x, pPoly([[3, 3], [17.6, 3], [21, 6.4], [21, 21], [3, 21]]), '#124e89', { gloss: [6, 6, 1.4, .7] });
+    shape(x, pRect(6.6, 3, 9.6, 6.4, .4), '#c0cbdc', { lw: .9 }); shape(x, pRect(12.6, 4, 2.2, 4.2, 0), '#3a4466', { lw: 0, shade: false });
+    shape(x, pRect(5.6, 12.4, 12.8, 8.6, .6), '#fff8ec', { lw: .9, sd: .1 });
+    x.strokeStyle = 'rgba(58,68,102,.6)'; x.lineWidth = .7; x.beginPath(); for (const y of [15, 17.6]) { x.moveTo(7.4, y); x.lineTo(16.6, y); } x.stroke();
+  },
+  boxout(x) {
+    shape(x, pPoly([[2.6, 12], [7, 12], [7, 17.4], [17, 17.4], [17, 12], [21.4, 12], [21.4, 21.6], [2.6, 21.6]]), '#8b9bb4');
+    shape(x, pPoly([[12, 1.6], [18.6, 8.4], [14.4, 8.4], [14.4, 15], [9.6, 15], [9.6, 8.4], [5.4, 8.4]]), '#63c74d', { gloss: [11, 5, .8, 1.2] });
+  },
+  boxin(x) {
+    shape(x, pPoly([[2.6, 12], [7, 12], [7, 17.4], [17, 17.4], [17, 12], [21.4, 12], [21.4, 21.6], [2.6, 21.6]]), '#8b9bb4');
+    shape(x, pPoly([[12, 16], [18.6, 9.2], [14.4, 9.2], [14.4, 1.6], [9.6, 1.6], [9.6, 9.2], [5.4, 9.2]]), '#0099db', { gloss: [11, 5, .8, 1.2] });
+  },
+  cloudkey(x) {
+    shape(x, pMany(pCirc(7, 12, 4.6), pCirc(12.6, 8.6, 6), pCirc(17.8, 12.4, 4.4), pRect(6.4, 11, 11.8, 5.6, 1.6)), '#c0cbdc', { outlineFirst: true, sd: .18 });
+    shape(x, pCirc(9.4, 18.4, 3), '#feae34', { lw: 1 }); shape(x, pCirc(9.4, 18.4, 1.1), '#181425', { lw: 0, shade: false });
+    shape(x, pPoly([[12, 17.4], [21, 17.4], [21, 19.4], [19.6, 19.4], [19.6, 21.4], [17.8, 21.4], [17.8, 19.4], [12, 19.4]]), '#feae34', { lw: .9 });
+  },
+  clouddown(x) {
+    shape(x, pMany(pCirc(7, 10.6, 4.6), pCirc(12.6, 7.2, 6), pCirc(17.8, 11, 4.4), pRect(6.4, 9.6, 11.8, 5.6, 1.6)), '#c0cbdc', { outlineFirst: true, sd: .18 });
+    shape(x, pPoly([[12, 22.4], [17.6, 16.6], [14.2, 16.6], [14.2, 11], [9.8, 11], [9.8, 16.6], [6.4, 16.6]]), '#0099db', { gloss: [11, 13, .6, 1] });
+  },
+  warn(x) {
+    shape(x, pPoly([[12, 2], [22.4, 21], [1.6, 21]]), '#fee761', { gloss: [10.6, 8, .9, 1.6] });
+    shape(x, pPoly([[10.8, 8], [13.2, 8], [12.7, 15], [11.3, 15]]), '#181425', { lw: 0, shade: false }); shape(x, pCirc(12, 17.8, 1.3), '#181425', { lw: 0, shade: false });
+  },
+  whiteflag(x) {
+    oline(x, [[5.6, 22], [5.6, 2.4]], '#733e39', 1.5);
+    shape(x, x => { x.moveTo(6.4, 3); x.quadraticCurveTo(11, 1.4, 14, 3.4); x.quadraticCurveTo(17, 5.4, 21, 3.6); x.lineTo(21, 12.2); x.quadraticCurveTo(17, 14, 14, 12); x.quadraticCurveTo(11, 10, 6.4, 11.6); x.closePath(); }, '#ffffff', { sd: .2 });
+  },
+  /* ---- upgrade family motif (was the Baby Chimp portrait) ---- */
+  paw(x) {
+    shape(x, pEll(12, 15.4, 6.4, 5.4), '#b86f50', { gloss: [9.6, 13.4, 1.6, .9] });
+    for (const [a, b] of [[4.6, 9.4], [8.8, 5.2], [15.2, 5.2], [19.4, 9.4]]) shape(x, pEll(a, b, 2.4, 2.8), '#b86f50', { lw: 1 });
+    shape(x, pEll(12, 16, 3.6, 2.8), '#e4a672', { lw: 0, shade: false });
+    for (const [a, b] of [[4.6, 9.6], [8.8, 5.4], [15.2, 5.4], [19.4, 9.6]]) shape(x, pCirc(a, b + .3, 1.1), '#e4a672', { lw: 0, shade: false });
+  },
+});
+
+/* ---------- action buttons: one pixel-art frame per kind of action ----------
+   Every button used to be the same flat gold slab. Now each action family has its own colour, a 9-slice
+   pixel frame (notched corners, 1px light bevel, 2px shadow) and a small icon, so Buy, Hire, Send,
+   Claim, Equip, Prestige and Danger are told apart without reading the label. */
+const BTN_KINDS = {
+  //        base       light      shadow     text       icon        actions
+  buy:      ['#feae34', '#fee761', '#c76b14', '#2a1600', 'coin',     ['buyU', 'buyW', 'buyT', 'buyA', 'buyDeal', 'payStrike']],
+  hire:     ['#fee761', '#ffffff', '#c9a227', '#2a1600', 'banana',   ['buyM']],
+  recruit:  ['#e43b44', '#f6757a', '#9e1f2c', '#ffffff', 'herocape', ['recruitH']],
+  train:    ['#f77622', '#feae34', '#a8461a', '#2a1000', 'levelup',  ['trainH']],
+  go:       ['#0099db', '#2ce8f5', '#124e89', '#ffffff', 'flag',     ['sendX']],
+  trial:    ['#3e8948', '#63c74d', '#265c42', '#ffffff', 'trophy',   ['startC']],
+  claim:    ['#63c74d', '#b6f08a', '#3e8948', '#0e2a12', 'gift',     ['claimX', 'claimDaily']],
+  equip:    ['#b55088', '#f6757a', '#68386c', '#ffffff', 'sword',    ['eqW', 'equipCos']],
+  prestige: ['#fbf8f0', '#ffffff', '#c0b8a0', '#a22633', 'yolk',     ['prestige']],
+  infuse:   ['#feae34', '#fff6b0', '#b86f50', '#3e1a00', 'awaken',   ['infuse']],
+  danger:   ['#e43b44', '#ff8a9a', '#8a1a30', '#ffffff', 'bomb',     ['reset', 'quitC']],
+  sabotage: ['#f77622', '#feae34', '#8a1a30', '#ffffff', 'megabomb', []],
+  system:   ['#5a6988', '#8b9bb4', '#3a4466', '#ffffff', 'tools',    ['save', 'export', 'import', 'cloudCode', 'cloudLoad']],
+  speech:   ['#124e89', '#0099db', '#0b2c55', '#ffffff', 'talk',     ['strikeSpeech', 'talk']],
+  bananas:  ['#c9a227', '#fee761', '#7a5a14', '#2a1600', 'banana',   ['strikeBanana']],
+  sec:      ['#3a4466', '#5a6988', '#262b44', '#e8e4f8', '',         []],
+};
+// a few actions inside a family get their own glyph so neighbouring buttons never match
+const ACT_ICON = { save: 'floppy', export: 'boxout', import: 'boxin', cloudCode: 'cloudkey', cloudLoad: 'clouddown', reset: 'warn', quitC: 'whiteflag', claimX: 'chest', eqW: 'hammer', equipCos: 'brush', ignoreStrike: 'clock' };
+// 8x8 pixel frame -> border-image 9-slice (corner pixel cut out, light top-left, 2px shadow bottom-right)
+function btnFrameSVG(base, light, shadow, ink = '#181425') {
+  const px = []; const P = (x, y, c) => px.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const cx = x === 0 || x === 7, cy = y === 0 || y === 7; if (cx && cy) continue;           // notched corners
+    let c = base;
+    if (cx || cy || (x === 1 || x === 6) && (y === 1 || y === 6)) c = ink;                    // outline + inner corner pixels
+    else if (y >= 5 || x === 6) c = shadow;                                                   // chunky shadow
+    else if (y === 1 || x === 1) c = light;                                                   // bevel highlight
+    P(x, y, c);
+  }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" shape-rendering="crispEdges">${px.join('')}</svg>`)}")`;
+}
+function styleButtons() {
+  if (document.getElementById('btnKinds')) return;
+  let css = '';
+  const rule = (sel, k) => {
+    const [base, light, shadow, text, icon] = BTN_KINDS[k];
+    css += `${sel}{border-image:${btnFrameSVG(base, light, shadow)} 3 fill / 6px / 0 stretch;color:${text}}\n`;
+    if (withIcon) css += sel.split(',').map(s => s + '::before').join(',') + (icon ? `{display:block;background-image:url(${glyphURL(icon)})}\n` : '{display:none}\n');
+  };
+  let withIcon = false; rule('.btn', 'buy'); rule('.btn.sec', 'sec'); rule('.btn.red', 'danger'); withIcon = true;
+  for (const k in BTN_KINDS) { const acts = BTN_KINDS[k][5]; if (acts.length) rule(acts.map(a => `.btn[data-act="${a}"]`).join(','), k); }
+  rule('.btn[data-act="rival"][data-id="sab"]', 'sabotage');
+  for (const a in ACT_ICON) css += `.btn[data-act="${a}"]::before{display:block;background-image:url(${glyphURL(ACT_ICON[a])})}\n`;
+  const st = document.createElement('style'); st.id = 'btnKinds'; st.textContent = css; document.head.appendChild(st);
+}
 
 /* ============================================================
    GAME — wires the pure economy (2-econ.js) to visuals, input & UI
@@ -4526,15 +4999,25 @@ function updateConvo(dt) {
 
 /* =================== FLY-BYS & MONKEY ANTICS =================== */
 const FLY_KINDS = ['birds', 'birds', 'plane', 'balloon', 'ufo'];
+/* lowest edge of the top HUD (dust box, buffs, layer bar, event bar) in game pixels, so fly-bys never hide behind it */
+let HUD_B = 0, HUD_T = -1;
+function hudBottom() {
+  const now = performance.now(); if (now - HUD_T < 400) return HUD_B; HUD_T = now;
+  const fx = GAME.fx && GAME.fx.getBoundingClientRect(); if (!fx || !GAME.scale) return HUD_B = GAME.H * .12;
+  let b = 0; for (const id of ['hudL', 'layerBox', 'eventBar']) { const el = document.getElementById(id); if (!el || !el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); }
+  return HUD_B = Math.max(0, (b - fx.top) / GAME.scale);
+}
+const FLY_HALF = { birds: 5, plane: 5, balloon: 19, ufo: 7 }; // how far each sprite reaches above its y, incl. bobbing
 function startFlyby() {
   const tod = BG.tod; let k = pick(FLY_KINDS);
   if (k === 'ufo' && tod !== 'night') k = 'birds'; if (k === 'birds' && tod === 'night') k = Math.random() < .5 ? 'ufo' : 'plane';
-  const dir = Math.random() < .5 ? 1 : -1, y = rand(GAME.H * .06, Math.max(GAME.H * .08, EGG.cy - EGG.B - 18));
+  const dir = Math.random() < .5 ? 1 : -1, lo = hudBottom() + FLY_HALF[k] + 4, y = rand(lo, Math.max(lo + 6, EGG.cy - EGG.B - 18));
   FLYBYS.push({ k, dir, x: dir > 0 ? -24 : GAME.W + 24, y, by: y, t: 0, sp: { birds: 26, plane: 34, balloon: 9, ufo: 40 }[k] * (GAME.W / 300 * .5 + .5), n: randi(3, 6), ph: rand(0, TAU), msg: pick(['GO MONKEYS!', 'CRACK IT!', 'EGG-CELLENT!', 'I ♥ BONK']) });
 }
 function updateFlybys(dt) {
   for (let i = FLYBYS.length - 1; i >= 0; i--) {
     const f = FLYBYS[i]; f.t += dt; f.x += f.dir * f.sp * dt;
+    f.by = Math.max(f.by, hudBottom() + FLY_HALF[f.k] + 4); // buffs row can grow the HUD mid-flight
     f.y = f.by + (f.k === 'balloon' ? Math.sin(f.t * .8) * 4 : f.k === 'ufo' ? Math.sin(f.t * 3) * 3 : Math.sin(f.t * 2 + f.ph) * 2);
     if (f.k === 'ufo' && !f.paused && Math.abs(f.x - GAME.W / 2) < 30 && f.t > 1) { f.paused = 1; f.sp *= .15; setTimeout(() => { f.sp /= .15; }, 1800); }
     if (f.x < -40 || f.x > GAME.W + 40) FLYBYS.splice(i, 1);
@@ -4834,11 +5317,11 @@ function drawFunFx(f, k, dpr) {
    UI — bottom dock, full-screen menu (sidebar + paged screens), HUD
    ============================================================ */
 // menu is split by what survives a prestige: THIS EGG (lost) / FOREVER (kept) / INFO
-const NAV_ALL = { monkeys: ['monkeys', 'Monkeys', 'monkey:0'], upgrades: ['upgrades', 'Upgrades', 'scroll'], auto: ['auto', 'Automation', 'gear', 'auto'],
-  weapons: ['weapons', 'Weapons', 'hammer'], heroes: ['heroes', 'Heroes', 'hero', 'heroes'], prestige: ['prestige', 'Prestige', 'yolk'], tree: ['tree', 'Yolk Tree', 'crown'],
-  expeditions: ['expeditions', 'Expeditions', 'map', 'expeditions'], relics: ['relics', 'Relics', 'shard', 'relics'], challenges: ['challenges', 'Challenges', 'trophy', 'challenges'],
+const NAV_ALL = { monkeys: ['monkeys', 'Monkeys', 'troop'], upgrades: ['upgrades', 'Upgrades', 'levelup'], auto: ['auto', 'Automation', 'gear', 'auto'],
+  weapons: ['weapons', 'Weapons', 'hammer'], heroes: ['heroes', 'Heroes', 'herocape', 'heroes'], prestige: ['prestige', 'Prestige', 'yolk'], tree: ['tree', 'Yolk Tree', 'ytree'],
+  expeditions: ['expeditions', 'Expeditions', 'map', 'expeditions'], relics: ['relics', 'Relics', 'amulet', 'relics'], challenges: ['challenges', 'Challenges', 'trophy', 'challenges'],
   daily: ['daily', 'Daily Egg', 'calendar', 'daily'], market: ['market', 'Egg Market', 'market', 'market'], wardrobe: ['wardrobe', 'Wardrobe', 'brush', 'wardrobe'],
-  codex: ['codex', 'Codex', 'eye'], wiki: ['wiki', 'Encyclopedia', 'scroll|?'], more: ['more', 'Settings', 'sound'] };
+  codex: ['codex', 'Codex', 'hero'], wiki: ['wiki', 'Encyclopedia', 'book'], more: ['more', 'Settings', 'tools'] };
 const INFO_TABS = ['codex', 'wiki', 'more'];
 // Automation survives once the Bot Blueprint tree node is owned
 function lostOnPrestige(id) { return id === 'monkeys' || id === 'upgrades' || (id === 'auto' && !T('t2')); }
@@ -4907,7 +5390,7 @@ function announceBuyables() {
   if (nx >= 0 && S.dust >= weaponCost(nx) && say('w' + nx, `<b>New weapon affordable!</b>${WEAPONS[nx].name}`, 'weapon:' + nx, 'weapons', 'w' + nx)) return;
   for (const h of HEROES) if (heroUnlocked(h) && !heroLv(h.id) && S.dust >= heroPrice(h)) { if (say('h' + h.id, `<b>Hero ready to recruit!</b>${h.name}`, 'hero:' + h.id, 'heroes', 'h' + h.id)) return; }
   for (const a of AUTOS) if (autoUnlocked(a.id) && !S.auto[a.id] && S.dust >= autoCost(a.id)) { if (say('a' + a.id, `<b>Automation affordable!</b>${a.name}`, a.icon, 'auto', 'a' + a.id)) return; }
-  for (const u of upgradeAvailable()) if (S.dust >= upgCost(u)) { if (say('u' + u.id, `<b>Upgrade ready!</b>${u.name}`, u.icon + (u.badge ? '|' + u.badge : ''), 'upgrades', 'u' + u.id)) return; }
+  for (const u of upgradeAvailable()) if (S.dust >= upgCost(u)) { if (say('u' + u.id, `<b>Upgrade ready!</b>${u.name}`, upgIcon(u), 'upgrades', 'u' + u.id)) return; }
   for (const n of TREE) if (treeAvail(n) && S.yolks >= n.cost) { if (say('t' + n.id, `<b>Yolk Tree node affordable!</b>${n.name}`, n.icon === 'monkey' ? 'monkey:0' : n.icon, 'tree', n.id)) return; }
 }
 function refreshDots() {
@@ -4927,7 +5410,7 @@ function buildNav() {
 }
 
 function buildUI() {
-  $('#dustIcon').src = glyphURL('gem'); $('#mDustIcon').src = glyphURL('gem'); $('#menuIcon').src = glyphURL('monkey:0');
+  styleButtons(); $('#dustIcon').src = glyphURL('gem'); $('#mDustIcon').src = glyphURL('gem'); $('#menuIcon').src = glyphURL('satchel');
   buildNav();
   document.addEventListener('click', onAct);
   document.addEventListener('change', e => { const el = e.target; if (el.dataset && el.dataset.set) setSetting(el.dataset.set, el.value); });
@@ -5023,7 +5506,7 @@ function renderScreen(spec) {
   const title = `<div class="stitle"><div><h2>${spec.title}${ptag}</h2>${spec.sub ? `<small>${spec.sub}</small>` : ''}</div><div class="sright">${spec.right || ''}</div></div>`;
   TILES = null;
   if (spec.free) { $('#mInner').innerHTML = `<div class="scr free">${spec.title ? title : ''}${spec.html}</div>`; GOTO = null; fitTree(); return; }
-  const items = (spec.intro ? [C(spec.introIcon || 'scroll|?', spec.introTitle || 'About this', `<div class="ds wiki">${spec.intro}</div>`, '', 'intro')] : []).concat(spec.items || []);
+  const items = (spec.intro ? [C(spec.introIcon || 'book', spec.introTitle || 'About this', `<div class="ds wiki">${spec.intro}</div>`, '', 'intro')] : []).concat(spec.items || []);
   $('#mInner').innerHTML = `<div class="scr tiles">${title}${spec.head ? `<div class="shead">${spec.head}</div>` : ''}<div class="split"><div class="tgrid" id="tgrid"></div><div class="detail" id="detail"></div></div><div class="cstore" id="cstore"></div></div>`;
   if (!items.length) { $('#tgrid').innerHTML = `<div class="note">${spec.empty || 'Nothing here yet.'}</div>`; $('#detail').style.display = 'none'; GOTO = null; return; }
   const store = $('#cstore'); store.innerHTML = items.map(h => `<div class="cw">${h}</div>`).join('');
@@ -5155,7 +5638,7 @@ const PANELS = {
     sig() { return SUB.upgrades + '|' + upgradeAvailable().map(u => u.id).join(',') + '|' + Object.keys(S.ups).length; },
     screen() {
       const av = upgradeAvailable(), owned = UPGRADES.filter(u => S.ups[u.id]), up = upgradeUpcoming(9), mode = SUB.upgrades, items = [];
-      const ic = u => u.icon + (u.badge ? '|' + u.badge : '');
+      const ic = upgIcon;
       if (mode === 'buy') av.forEach(u => items.push(C(ic(u), u.name, `<div class="ds clamp">${u.desc}</div>${costBlock('u' + u.id, () => upgCost(u))}`, `<button class="btn" data-act="buyU" data-id="${u.id}" data-ck="u${u.id}">Buy</button>`)));
       if (mode === 'soon') up.forEach(u => items.push(lockedCard(ic(u), u.name, u.req, u.desc)));
       if (mode === 'owned') owned.forEach(u => items.push(C(ic(u), u.name, `<div class="ds clamp">${u.desc}</div><div class="ds" style="color:var(--good)">Owned</div>`, '', '', '', '✓')));
@@ -5316,7 +5799,7 @@ const PANELS = {
         sel('holiday', 'Holiday', [['auto', 'Auto (real date)'], ['none', 'None'], ['halloween', 'Spooktober'], ['winterfest', 'Winterfest'], ['newyear', 'New Year'], ['valentine', 'Valen-Bonk Day'], ['stpatrick', 'Lucky Clover Day'], ['eggfest', 'Great Eggfest']]) +
         sel('tod', 'Time of day', [['auto', 'Auto (real clock)'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']]) +
         `<div class="tog short-hide">${se[0].toUpperCase() + se.slice(1)}${ho ? ' · ' + HOLIDAY_NAMES[ho] : ''}<span style="color:var(--gold);font-size:18px">${SEASON_BONUS[se]}${ho ? ' · +15%' : ''}</span></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="save">Save now</button><button class="btn sec" data-act="export">Export save</button><button class="btn sec" data-act="import">Import save</button><button class="btn red" data-act="reset">Hard reset</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sec" data-act="save">Save</button><button class="btn sec" data-act="export">Export</button><button class="btn sec" data-act="import">Import</button><button class="btn red" data-act="reset">Hard reset</button></div>
         ${window.CLOUD ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec" data-act="cloudCode">Cloud code</button><button class="btn sec" data-act="cloudLoad">Load code</button></div>` : ''}
         <div class="note" style="margin-top:10px">Autosaves every 15s${window.CLOUD ? ', and to the cloud every few minutes' : ''}.</div>`;
       else html = `<div class="stats" id="statBox"></div>`;
@@ -5567,13 +6050,24 @@ function refreshTip() { if (!TIP.target) return; if (!document.body.contains(TIP
 function initTips() {
   document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && el !== TIP.target) showTip(el); else if (!el && TIP.target) hideTip(); });
   // touch: long-press shows the tooltip (and swallows the tap so you don't cast by accident)
+  // a press that turns into a drag/scroll is cancelled by the browser (no click follows), so the
+  // "swallow the next click" flag must never outlive its own gesture, or the next real tap gets eaten
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest('[data-tip]'); clearTimeout(TIP.lp);
+    TIP.suppressClick = false; clearTimeout(TIP.lp);
+    if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest('[data-tip]');
     if (!el) { hideTip(); return; }
+    TIP.x0 = e.clientX; TIP.y0 = e.clientY;
     TIP.lp = setTimeout(() => { showTip(el); TIP.suppressClick = true; }, 420);
   }, true);
-  document.addEventListener('pointerup', () => { clearTimeout(TIP.lp); if (TIP.suppressClick) setTimeout(hideTip, 1800); }, true);
+  document.addEventListener('pointermove', e => { if (TIP.lp && Math.hypot(e.clientX - TIP.x0, e.clientY - TIP.y0) > 10) { clearTimeout(TIP.lp); TIP.lp = 0; } }, true);
+  const endPress = () => { clearTimeout(TIP.lp); TIP.lp = 0; if (TIP.suppressClick) { setTimeout(hideTip, 1800); setTimeout(() => { TIP.suppressClick = false; }, 400); } };
+  document.addEventListener('pointerup', endPress, true);
+  document.addEventListener('pointercancel', () => { endPress(); TIP.suppressClick = false; }, true);
   document.addEventListener('click', e => { if (TIP.suppressClick) { TIP.suppressClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  // nothing in the UI is meant to be dragged: no ghost images, no text selection, no long-press callout
+  document.addEventListener('dragstart', e => e.preventDefault(), true);
+  document.addEventListener('selectstart', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
   setInterval(refreshTip, 250);
 }
 

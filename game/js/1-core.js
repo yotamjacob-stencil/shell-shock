@@ -272,36 +272,36 @@ const WEAPONS = [
 WEAPONS.forEach((w, i) => { w.cost *= BAL.wCost * ([0, .25, .5, .8][i] || 1); w.power *= BAL.wPow; });
 /* ---------- active skills ---------- */
 const SKILLS = [
-  { id: 'frenzy', name: 'Fist Frenzy', unlock: 10, cd: 150, dur: 20, icon: 'fist', desc: 'Taps deal x4 damage for 20s.' },
-  { id: 'banana', name: 'Banana Rush', unlock: 22, cd: 180, dur: 40, icon: 'banana', desc: 'Monkeys deal x3 damage for 40s.' },
-  { id: 'gold', name: 'Gold Fever', unlock: 32, cd: 300, dur: 30, icon: 'coin', desc: 'All dust gains x2 for 30s.' },
-  { id: 'bomb', name: 'Mega Bomb', unlock: 45, cd: 240, dur: 0, icon: 'bomb', desc: 'Blast up to 10% of the layer (3% on bosses), max 90s of your damage.' },
-  { id: 'storm', name: 'Monkey Storm', unlock: 65, cd: 420, dur: 40, icon: 'storm', desc: 'A storm of ghost monkeys: monkeys deal x4 damage for 40s.' },
+  { id: 'frenzy', name: 'Fist Frenzy', unlock: 10, cd: 150, dur: 20, icon: 'frenzy', desc: 'Taps deal x4 damage for 20s.' },
+  { id: 'banana', name: 'Banana Rush', unlock: 22, cd: 180, dur: 40, icon: 'bananarush', desc: 'Monkeys deal x3 damage for 40s.' },
+  { id: 'gold', name: 'Gold Fever', unlock: 32, cd: 300, dur: 30, icon: 'fever', desc: 'All dust gains x2 for 30s.' },
+  { id: 'bomb', name: 'Mega Bomb', unlock: 45, cd: 240, dur: 0, icon: 'megabomb', desc: 'Blast up to 10% of the layer (3% on bosses), max 90s of your damage.' },
+  { id: 'storm', name: 'Monkey Storm', unlock: 65, cd: 420, dur: 40, icon: 'mstorm', desc: 'A storm of ghost monkeys: monkeys deal x4 damage for 40s.' },
 ];
 
 /* ---------- skill tree (cost in Yolks) ---------- */
 const TREE = [
-  { id: 'root', name: 'Yolk Awakening', cost: 1, req: [], x: .5, y: .07, icon: 'yolk', desc: '+10% to everything. The egg notices you.' },
-  { id: 'f1', name: 'Iron Knuckles', cost: 3, req: ['root'], x: .13, y: .24, icon: 'fist', desc: 'Taps deal x2 damage.' },
+  { id: 'root', name: 'Yolk Awakening', cost: 1, req: [], x: .5, y: .07, icon: 'awaken', desc: '+10% to everything. The egg notices you.' },
+  { id: 'f1', name: 'Iron Knuckles', cost: 3, req: ['root'], x: .13, y: .24, icon: 'ironfist', desc: 'Taps deal x2 damage.' },
   { id: 'f2', name: 'Critical Mass', cost: 15, req: ['f1'], x: .13, y: .40, icon: 'star', desc: '+5% critical chance.' },
-  { id: 'f3', name: 'Shatterpoint', cost: 80, req: ['f2'], x: .13, y: .56, icon: 'bolt', desc: 'Critical hits deal x2 more.' },
-  { id: 'f4', name: 'Rage Combo', cost: 400, req: ['f3'], x: .13, y: .72, icon: 'fire', desc: 'Combo bonus cap raised from x1.5 to x3.' },
-  { id: 'f5', name: 'Fist of Legend', cost: 2500, req: ['f4'], x: .13, y: .89, icon: 'crown', desc: 'Taps also deal 5% of monkey DPS.' },
-  { id: 's1', name: 'Monkey Business', cost: 3, req: ['root'], x: .38, y: .24, icon: 'monkey', desc: 'Monkeys deal +50% damage.' },
-  { id: 's2', name: 'Head Start', cost: 15, req: ['s1'], x: .38, y: .40, icon: 'banana', desc: 'Each new egg starts with 10 Baby Chimps and 5 Imps.' },
-  { id: 's3', name: 'Swarm Mind', cost: 80, req: ['s2'], x: .38, y: .56, icon: 'eye', desc: '+1% monkey damage per 10 monkeys owned.' },
-  { id: 's4', name: 'Cheap Labor', cost: 400, req: ['s3'], x: .38, y: .72, icon: 'coin', desc: 'Monkeys cost 10% less.' },
+  { id: 'f3', name: 'Shatterpoint', cost: 80, req: ['f2'], x: .13, y: .56, icon: 'crack', desc: 'Critical hits deal x2 more.' },
+  { id: 'f4', name: 'Rage Combo', cost: 400, req: ['f3'], x: .13, y: .72, icon: 'rage', desc: 'Combo bonus cap raised from x1.5 to x3.' },
+  { id: 'f5', name: 'Fist of Legend', cost: 2500, req: ['f4'], x: .13, y: .89, icon: 'gauntlet', desc: 'Taps also deal 5% of monkey DPS.' },
+  { id: 's1', name: 'Monkey Business', cost: 3, req: ['root'], x: .38, y: .24, icon: 'briefcase', desc: 'Monkeys deal +50% damage.' },
+  { id: 's2', name: 'Head Start', cost: 15, req: ['s1'], x: .38, y: .40, icon: 'rocket', desc: 'Each new egg starts with 10 Baby Chimps and 5 Imps.' },
+  { id: 's3', name: 'Swarm Mind', cost: 80, req: ['s2'], x: .38, y: .56, icon: 'brain', desc: '+1% monkey damage per 10 monkeys owned.' },
+  { id: 's4', name: 'Cheap Labor', cost: 400, req: ['s3'], x: .38, y: .72, icon: 'pricetag', desc: 'Monkeys cost 10% less.' },
   { id: 's5', name: 'Alpha Ape', cost: 2500, req: ['s4'], x: .38, y: .89, icon: 'crown', desc: 'Monkeys deal x2 damage.' },
-  { id: 'g1', name: 'Lucky Feather', cost: 3, req: ['root'], x: .62, y: .24, icon: 'feather', desc: 'Golden Monkeys appear 20% more often.' },
-  { id: 'g2', name: 'Golden Hour', cost: 15, req: ['g1'], x: .62, y: .40, icon: 'clock', desc: 'Golden buffs last 30% longer.' },
-  { id: 'g3', name: 'Dust Devil', cost: 80, req: ['g2'], x: .62, y: .56, icon: 'gem', desc: 'Dust gains +50%.' },
+  { id: 'g1', name: 'Lucky Feather', cost: 3, req: ['root'], x: .62, y: .24, icon: 'clover', desc: 'Golden Monkeys appear 20% more often.' },
+  { id: 'g2', name: 'Golden Hour', cost: 15, req: ['g1'], x: .62, y: .40, icon: 'sunset', desc: 'Golden buffs last 30% longer.' },
+  { id: 'g3', name: 'Dust Devil', cost: 80, req: ['g2'], x: .62, y: .56, icon: 'vortex', desc: 'Dust gains +50%.' },
   { id: 'g4', name: 'Treasure Nose', cost: 400, req: ['g3'], x: .62, y: .72, icon: 'chest', desc: 'Events happen 30% more often and chests are 2x richer.' },
-  { id: 'g5', name: 'Midas Monkey', cost: 2500, req: ['g4'], x: .62, y: .89, icon: 'crown', desc: 'Golden Monkey effects are 50% stronger.' },
-  { id: 't1', name: 'Nap Time', cost: 3, req: ['root'], x: .87, y: .24, icon: 'moon', desc: 'Offline: up to 4h at 40% efficiency.' },
-  { id: 't2', name: 'Bot Blueprint', cost: 15, req: ['t1'], x: .87, y: .40, icon: 'gear', desc: 'Keep Tapper Bot level and automation through prestige.' },
+  { id: 'g5', name: 'Midas Monkey', cost: 2500, req: ['g4'], x: .62, y: .89, icon: 'midas', desc: 'Golden Monkey effects are 50% stronger.' },
+  { id: 't1', name: 'Nap Time', cost: 3, req: ['root'], x: .87, y: .24, icon: 'pillow', desc: 'Offline: up to 4h at 40% efficiency.' },
+  { id: 't2', name: 'Bot Blueprint', cost: 15, req: ['t1'], x: .87, y: .40, icon: 'blueprint', desc: 'Keep Tapper Bot level and automation through prestige.' },
   { id: 't3', name: 'Deep Sleep', cost: 80, req: ['t2'], x: .87, y: .56, icon: 'moon', desc: 'Offline: up to 12h at 60%.' },
-  { id: 't4', name: 'Skill Battery', cost: 400, req: ['t3'], x: .87, y: .72, icon: 'bolt', desc: 'Skill cooldowns -30%.' },
-  { id: 't5', name: 'Timeless', cost: 2500, req: ['t4'], x: .87, y: .89, icon: 'clock', desc: 'Offline: up to 24h at 85%. Tapper Bot x2.' },
+  { id: 't4', name: 'Skill Battery', cost: 400, req: ['t3'], x: .87, y: .72, icon: 'battery', desc: 'Skill cooldowns -30%.' },
+  { id: 't5', name: 'Timeless', cost: 2500, req: ['t4'], x: .87, y: .89, icon: 'infinity', desc: 'Offline: up to 24h at 85%. Tapper Bot x2.' },
 ];
 
 /* repeatable yolk sink: each level multiplies everything by 1.05 */
@@ -310,15 +310,15 @@ function infuseCost(n) { return Math.ceil(INFUSE.base * Math.pow(INFUSE.grow, n)
 
 /* ---------- automation ---------- */
 const AUTOS = [
-  { id: 'bot', name: 'Tapper Bot', base: BAL.botBase, grow: BAL.botGrow, max: BAL.botMax, icon: 'gear', unlock: { layer: 25 }, desc: l => `${BOT_TIERS[botTier(l)]}: taps ${fmt(botRate(l), true)}x/sec at ${Math.round(botShare(l) * 100)}% of your tap damage.` },
+  { id: 'bot', name: 'Tapper Bot', base: BAL.botBase, grow: BAL.botGrow, max: BAL.botMax, icon: 'robot', unlock: { layer: 25 }, desc: l => `${BOT_TIERS[botTier(l)]}: taps ${fmt(botRate(l), true)}x/sec at ${Math.round(botShare(l) * 100)}% of your tap damage.` },
   { id: 'hold', name: 'Sticky Finger', base: BAL.holdBase, grow: BAL.holdGrow, max: BAL.holdMax, icon: 'finger', unlock: { layer: 28 }, desc: l => `Hold the egg: ${fmt(holdRate(l), true)} taps/sec.` },
-  { id: 'hire', name: 'Banana Contract', base: 75000, icon: 'banana', unlock: { layer: 30 }, desc: () => 'Auto-hires the best-value monkey you can afford.' },
+  { id: 'hire', name: 'Banana Contract', base: 75000, icon: 'contract', unlock: { layer: 30 }, desc: () => 'Auto-hires the best-value monkey you can afford.' },
   { id: 'net', name: 'Golden Net', base: 2.5e6, icon: 'net', unlock: { layer: 40 }, desc: () => 'Auto-catches Golden Monkeys and opens chests.' },
-  { id: 'cast', name: 'Skill Autocaster', base: 4e7, icon: 'bolt', unlock: { layer: 60 }, desc: () => 'Casts your active skills when ready.' },
-  { id: 'smith', name: 'Monkey Blacksmith', base: 6e8, icon: 'hammer', unlock: { prestiges: 1 }, desc: () => 'Auto-buys the next weapon and trains the equipped one (+1 XP every second).' },
-  { id: 'clerk', name: 'Upgrade Clerk', base: 1e10, icon: 'scroll', unlock: { prestiges: 2 }, desc: () => 'Auto-buys affordable upgrades.' },
-  { id: 'disp', name: 'Expedition Dispatcher', base: 1e9, icon: 'map', unlock: { prestiges: 4, feature: 'expeditions' }, desc: () => 'Claims finished expeditions and sends the squad out again.' },
-  { id: 'nest', name: 'Nest Keeper', base: 1e8, icon: 'yolk', unlock: { prestiges: 5 }, desc: () => 'Lays a new egg for you whenever it would at least double your Yolks.' },
+  { id: 'cast', name: 'Skill Autocaster', base: 4e7, icon: 'wand', unlock: { layer: 60 }, desc: () => 'Casts your active skills when ready.' },
+  { id: 'smith', name: 'Monkey Blacksmith', base: 6e8, icon: 'anvil', unlock: { prestiges: 1 }, desc: () => 'Auto-buys the next weapon and trains the equipped one (+1 XP every second).' },
+  { id: 'clerk', name: 'Upgrade Clerk', base: 1e10, icon: 'clipboard', unlock: { prestiges: 2 }, desc: () => 'Auto-buys affordable upgrades.' },
+  { id: 'disp', name: 'Expedition Dispatcher', base: 1e9, icon: 'flag', unlock: { prestiges: 4, feature: 'expeditions' }, desc: () => 'Claims finished expeditions and sends the squad out again.' },
+  { id: 'nest', name: 'Nest Keeper', base: 1e8, icon: 'nest', unlock: { prestiges: 5 }, desc: () => 'Lays a new egg for you whenever it would at least double your Yolks.' },
 ];
 // big features that open up as you progress
 const FEATURES = {
@@ -329,15 +329,15 @@ const FEATURES = {
   infusion: { name: 'Yolk Infusion', icon: 'yolk', unlock: { nodes: 5 }, blurb: 'Pour spare Yolks into the egg for an ever-growing bonus.' },
 };
 const EXPEDITIONS = [
-  { id: 'grove', name: 'Banana Grove', icon: 'banana', dur: 15 * 60, mult: 1.6, relic: .03, yolk: 0, desc: 'A quick snack run. Low risk, low loot.' },
-  { id: 'ruins', name: 'Ancient Ruins', icon: 'scroll', dur: 3600, mult: 2, relic: .1, yolk: .02, desc: 'Old egg-shaped temples. Something glitters inside.' },
-  { id: 'volcano', name: 'Volcano Nest', icon: 'fire', dur: 4 * 3600, mult: 2.6, relic: .3, yolk: .08, desc: 'Hot, dangerous, full of shiny rocks.' },
-  { id: 'void', name: 'Into the Void', icon: 'moon', dur: 12 * 3600, mult: 3.5, relic: .65, yolk: .2, layer: 80, desc: 'Nobody knows what\'s out there. The monkeys want to find out.' },
+  { id: 'grove', name: 'Banana Grove', icon: 'palm', dur: 15 * 60, mult: 1.6, relic: .03, yolk: 0, desc: 'A quick snack run. Low risk, low loot.' },
+  { id: 'ruins', name: 'Ancient Ruins', icon: 'pillar', dur: 3600, mult: 2, relic: .1, yolk: .02, desc: 'Old egg-shaped temples. Something glitters inside.' },
+  { id: 'volcano', name: 'Volcano Nest', icon: 'volcano', dur: 4 * 3600, mult: 2.6, relic: .3, yolk: .08, desc: 'Hot, dangerous, full of shiny rocks.' },
+  { id: 'void', name: 'Into the Void', icon: 'portal', dur: 12 * 3600, mult: 3.5, relic: .65, yolk: .2, layer: 80, desc: 'Nobody knows what\'s out there. The monkeys want to find out.' },
 ];
 const RELICS = [
   { id: 'sock', name: 'Kevin\'s Lucky Sock', icon: 'sock', desc: 'Golden Monkeys appear 6% more often', eff: { goldFreq: .94 } },
-  { id: 'fossil', name: 'Fossil Banana', icon: 'banana', desc: 'Monkeys +10% damage', eff: { monkeyAll: 1.1 } },
-  { id: 'knuckle', name: 'Titan Knuckle', icon: 'fist', desc: 'Taps +15% damage', eff: { tapMul: 1.15 } },
+  { id: 'fossil', name: 'Fossil Banana', icon: 'fossil', desc: 'Monkeys +10% damage', eff: { monkeyAll: 1.1 } },
+  { id: 'knuckle', name: 'Titan Knuckle', icon: 'knuckle', desc: 'Taps +15% damage', eff: { tapMul: 1.15 } },
   { id: 'lens', name: 'Weak-Spot Monocle', icon: 'lens', desc: '+1% critical chance', eff: { crit: .01 } },
   { id: 'magnet', name: 'Dust Magnet', icon: 'magnet', desc: 'Dust gains +8%', eff: { dustMul: 1.08 } },
   { id: 'compass', name: 'Deep Compass', icon: 'compass', desc: 'Layer-break bonus +25%', eff: { breakBonus: 1.25 } },
@@ -348,13 +348,13 @@ const RELICS = [
 ];
 const RELIC_MAX = 5;
 const CHALLENGES = [
-  { id: 'hands', name: 'Hands Off', icon: 'fist', goal: 40, desc: 'Your taps deal no damage. Monkeys only.', reward: 'Monkeys +25% forever', eff: { monkeyAll: 1.25 } },
-  { id: 'lonely', name: 'Lonely Kevin', icon: 'monkey', goal: 35, desc: 'You can own at most 10 of each kind of monkey.', reward: 'Taps x2 forever', eff: { tapMul: 2 } },
-  { id: 'evil', name: 'Villain Arc', icon: 'monkey:1', goal: 45, desc: 'Only evil monkeys can be hired.', reward: 'Evil monkeys +50% forever', eff: { evil: 1.5 } },
-  { id: 'cute', name: 'Cuteness Overload', icon: 'monkey:3', goal: 45, desc: 'Only cute monkeys can be hired.', reward: 'Cute monkeys +50% forever', eff: { cute: 1.5 } },
-  { id: 'inflation', name: 'Inflation', icon: 'coin', goal: 40, desc: 'Everything costs 5x more.', reward: 'Everything 10% cheaper forever', eff: { price: .9 } },
-  { id: 'speed', name: 'Speedrun', icon: 'clock', goal: 30, time: 1500, desc: 'Reach the goal within 25 minutes of play.', reward: 'Skill cooldowns -20% forever', eff: { cd: .8 } },
-  { id: 'monk', name: 'Monk Mode', icon: 'scroll', goal: 40, desc: 'Upgrades cannot be bought.', reward: 'Upgrades 25% cheaper forever', eff: { upPrice: .75 } },
+  { id: 'hands', name: 'Hands Off', icon: 'nohands', goal: 40, desc: 'Your taps deal no damage. Monkeys only.', reward: 'Monkeys +25% forever', eff: { monkeyAll: 1.25 } },
+  { id: 'lonely', name: 'Lonely Kevin', icon: 'lonely', goal: 35, desc: 'You can own at most 10 of each kind of monkey.', reward: 'Taps x2 forever', eff: { tapMul: 2 } },
+  { id: 'evil', name: 'Villain Arc', icon: 'villain', goal: 45, desc: 'Only evil monkeys can be hired.', reward: 'Evil monkeys +50% forever', eff: { evil: 1.5 } },
+  { id: 'cute', name: 'Cuteness Overload', icon: 'heart', goal: 45, desc: 'Only cute monkeys can be hired.', reward: 'Cute monkeys +50% forever', eff: { cute: 1.5 } },
+  { id: 'inflation', name: 'Inflation', icon: 'inflate', goal: 40, desc: 'Everything costs 5x more.', reward: 'Everything 10% cheaper forever', eff: { price: .9 } },
+  { id: 'speed', name: 'Speedrun', icon: 'stopwatch', goal: 30, time: 1500, desc: 'Reach the goal within 25 minutes of play.', reward: 'Skill cooldowns -20% forever', eff: { cd: .8 } },
+  { id: 'monk', name: 'Monk Mode', icon: 'lotus', goal: 40, desc: 'Upgrades cannot be bought.', reward: 'Upgrades 25% cheaper forever', eff: { upPrice: .75 } },
 ];
 // Tapper Bot: every level is a clear jump (faster AND harder hits), and it gets a new body every 2 levels
 const BOT_RATE = [1, 1.5, 2, 3, 4, 5.5, 7, 9, 12, 16];
@@ -368,42 +368,44 @@ function botTier(l) { return Math.max(0, Math.min(BOT_TIERS.length - 1, Math.flo
 
 /* ---------- upgrades ---------- */
 const UPGRADES = [];
+// tier plate (bronze -> prism) + family motif, so no two upgrades in a list look the same
+const upgIcon = u => (u.tier != null ? 'tier:' + u.tier + ':' : '') + u.icon + (u.badge ? '|' + u.badge : '');
 (function buildUpgrades() {
   const TN = ['Training', 'Bootcamp', 'Caffeine', 'Hype Squad', 'Steroids', 'Enlightenment', 'Ascension', 'Transcendence', 'Godhood', 'Omega Form'];
   MONKEYS.forEach((m, i) => BAL.tierAt.forEach((t, k) => UPGRADES.push({
-    id: `m${i}_${k}`, name: `${m.name} ${TN[k]}`, cost: m.cost * BAL.tierCost[k], icon: 'monkey:' + i, kind: 'monkey',
+    id: `m${i}_${k}`, name: `${m.name} ${TN[k]}`, cost: m.cost * BAL.tierCost[k], icon: 'monkey:' + i, tier: k, kind: 'monkey',
     desc: `${m.name}s deal x2 damage.`, eff: { type: i, mul: 2 }, cond: () => S.monkeys[i] >= t, req: `Own ${t} ${m.name}${t > 1 ? 's' : ''}`
   })));
-  const U = (id, name, cost, icon, desc, eff, cond, req, kind) => UPGRADES.push({ id, name, cost: cost * BAL.upCost, icon, desc, eff, cond, req, kind: kind || 'misc' });
+  const U = (id, name, cost, icon, desc, eff, cond, req, kind, tier) => UPGRADES.push({ id, name, cost: cost * BAL.upCost, icon, desc, eff, cond, req, kind: kind || 'misc', tier });
   const tapAt = [15, 250, 1200, 4000, 10000, 25000, 60000, 150000];
   [['Calloused Knuckles', 500], ['Egg-ucated Strikes', 3500], ['Pressure Points', 9e4], ['Shell Physics', 3e6], ['Quantum Knock', 1.5e8], ['Tap of the Titans', 1e10], ['Finger of God', 1e12], ['The Ultimate Poke', 1.5e14]]
-    .forEach(([n, c], k) => U('tap' + k, n, c, 'fist', 'Taps deal x2 damage.', { tapMul: 2 }, () => S.stats.taps >= tapAt[k], `Tap the egg ${fmt(tapAt[k])} times`, 'tap'));
+    .forEach(([n, c], k) => U('tap' + k, n, c, 'fist', 'Taps deal x2 damage.', { tapMul: 2 }, () => S.stats.taps >= tapAt[k], `Tap the egg ${fmt(tapAt[k])} times`, 'tap', k));
   const tdAt = [15, 50, 120, 250];
   [['Monkey See', 5e4, .01], ['Monkey Do', 2e6, .01], ['Monkey Mind-Meld', 1.5e8, .01], ['Hivemind Hands', 2e10, .02]]
-    .forEach(([n, c, p], k) => U('tdps' + k, n, c, 'monkey', `Taps also deal +${p * 100}% of monkey DPS.`, { tapDps: p }, () => totalMonkeys() >= tdAt[k], `Own ${tdAt[k]} monkeys`, 'tap'));
+    .forEach(([n, c, p], k) => U('tdps' + k, n, c, 'paw', `Taps also deal +${p * 100}% of monkey DPS.`, { tapDps: p }, () => totalMonkeys() >= tdAt[k], `Own ${tdAt[k]} monkeys`, 'tap', k));
   const crAt = [10, 150, 1500, 8000];
   [['Lucky Rabbit Foot', 5000, .02], ['Weak Spot Radar', 8e5, .03], ['Third Eye', 1.2e8, .04], ['Fate Breaker', 3e10, .05]]
-    .forEach(([n, c, p], k) => U('crit' + k, n, c, 'eye', `+${p * 100}% critical chance.`, { crit: p }, () => S.stats.crits >= crAt[k], `Land ${fmt(crAt[k])} critical hits`, 'tap'));
+    .forEach(([n, c, p], k) => U('crit' + k, n, c, 'eye', `+${p * 100}% critical chance.`, { crit: p }, () => S.stats.crits >= crAt[k], `Land ${fmt(crAt[k])} critical hits`, 'tap', k));
   const cmAt = [60, 1000, 6000];
   [['Sharp Edges', 9e4, 1.5], ['Explosive Tips', 2e7, 1.5], ['Supernova Strikes', 8e9, 2]]
-    .forEach(([n, c, p], k) => U('cdm' + k, n, c, 'bomb', `Critical damage x${p}.`, { critMul: p }, () => S.stats.crits >= cmAt[k], `Land ${fmt(cmAt[k])} critical hits`, 'tap'));
+    .forEach(([n, c, p], k) => U('cdm' + k, n, c, 'bomb', `Critical damage x${p}.`, { critMul: p }, () => S.stats.crits >= cmAt[k], `Land ${fmt(cmAt[k])} critical hits`, 'tap', k));
   const duAt = [4, 15, 30, 50, 75, 100];
   [['Dust Pan', 2500, 1.1], ['Shop-Vac 3000', 2.5e5, 1.15], ['Dust Bunnies', 4e7, 1.2], ['Cosmic Hoover', 1e10, 1.25], ['Black Hole Bag', 4e12, 1.3], ['Pocket Dimension', 2e15, 1.35]]
-    .forEach(([n, c, p], k) => U('dust' + k, n, c, 'gem', `Dust gains +${Math.round((p - 1) * 100)}%.`, { dustMul: p }, () => S.maxLayer >= duAt[k], `Reach layer ${duAt[k]}`, 'dust'));
+    .forEach(([n, c, p], k) => U('dust' + k, n, c, 'gem', `Dust gains +${Math.round((p - 1) * 100)}%.`, { dustMul: p }, () => S.maxLayer >= duAt[k], `Reach layer ${duAt[k]}`, 'dust', k));
   const maAt = [25, 75, 150, 300, 500, 800];
   [['Banana Smoothies', 1e5, 1.1], ['Team Building Retreat', 1.2e7, 1.1], ['Monkey Motivational Posters', 2e9, 1.15], ['Synergy!!!', 4e11, 1.15], ['Galactic Payroll', 8e13, 1.2], ['Union Contract', 2e16, 1.2]]
-    .forEach(([n, c, p], k) => U('mall' + k, n, c, 'banana', `All monkeys +${Math.round((p - 1) * 100)}% damage.`, { monkeyAll: p }, () => totalMonkeys() >= maAt[k], `Own ${maAt[k]} monkeys`, 'monkey'));
+    .forEach(([n, c, p], k) => U('mall' + k, n, c, 'banana', `All monkeys +${Math.round((p - 1) * 100)}% damage.`, { monkeyAll: p }, () => totalMonkeys() >= maAt[k], `Own ${maAt[k]} monkeys`, 'monkey', k));
   // depth charts: every boss layer unlocks a pricey but strong upgrade -> pushes you deeper
   for (let k = 1; k <= 30; k++) {
     const L = k * 10;
-    U('depth' + k, 'Depth Chart ' + ROMAN_N(k), layerHP(L) * BAL.depthCost / BAL.upCost, 'scroll', `All monkeys +${Math.round((BAL.depthMul - 1) * 100)}% damage.`, { monkeyAll: BAL.depthMul }, () => S.maxLayer > L, `Crack boss layer ${L}`, 'depth');
+    U('depth' + k, 'Depth Chart ' + ROMAN_N(k), layerHP(L) * BAL.depthCost / BAL.upCost, 'scroll', `All monkeys +${Math.round((BAL.depthMul - 1) * 100)}% damage.`, { monkeyAll: BAL.depthMul }, () => S.maxLayer > L, `Crack boss layer ${L}`, 'depth', Math.min(9, Math.floor((k - 1) / 3)));
   }
   const goAt = [1, 6, 20];
   [['Golden Bananas', 5e4, .9], ['Shiny Lure', 8e6, .9], ['Gilded Cage', 3e9, .9]]
-    .forEach(([n, c, p], k) => U('gold' + k, n, c, 'goldm', 'Golden Monkeys appear 10% more often and their buffs last 10% longer.', { goldFreq: p }, () => S.stats.golden >= goAt[k], `Catch ${goAt[k]} Golden Monkey${goAt[k] > 1 ? 's' : ''}`, 'gold'));
+    .forEach(([n, c, p], k) => U('gold' + k, n, c, 'goldm', 'Golden Monkeys appear 10% more often and their buffs last 10% longer.', { goldFreq: p }, () => S.stats.golden >= goAt[k], `Catch ${goAt[k]} Golden Monkey${goAt[k] > 1 ? 's' : ''}`, 'gold', k));
   const coAt = [40, 90];
   [['Rhythm Game Training', 6e4], ['Drum Solo', 2e7]]
-    .forEach(([n, c], k) => U('combo' + k, n, c, 'fire', 'Combo builds faster and decays slower.', { combo: 1 }, () => S.stats.maxCombo >= coAt[k], `Reach a ${coAt[k]}x combo`, 'tap'));
+    .forEach(([n, c], k) => U('combo' + k, n, c, 'fire', 'Combo builds faster and decays slower.', { combo: 1 }, () => S.stats.maxCombo >= coAt[k], `Reach a ${coAt[k]}x combo`, 'tap', k));
 })();
 UPGRADES.forEach(u => { const e = u.eff; u.badge = e.type !== undefined ? 'x2' : u.kind === 'depth' ? ROMAN_N(+u.id.slice(5)) : e.tapMul ? 'x' + e.tapMul : e.tapDps ? '+' + Math.round(e.tapDps * 100) + '%' : e.crit ? '+' + Math.round(e.crit * 100) + '%' : e.critMul ? 'x' + e.critMul : e.dustMul ? '+' + Math.round((e.dustMul - 1) * 100) + '%' : e.monkeyAll ? '+' + Math.round((e.monkeyAll - 1) * 100) + '%' : e.goldFreq ? '+10%' : e.combo ? 'UP' : ''; });
 function ROMAN_N(n) { const r = [['X', 10], ['IX', 9], ['V', 5], ['IV', 4], ['I', 1]]; let s = ''; for (const [a, v] of r) while (n >= v) { s += a; n -= v; } return s; }

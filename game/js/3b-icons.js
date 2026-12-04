@@ -387,19 +387,37 @@ function drawBadge(x, text) {
   shape(x, pRect(bx, by, w, h, 2.4), '#ffd34e', { lw: 1, shade: false });
   x.fillStyle = '#2a1600'; x.fillText(text, bx + w / 2, by + h / 2 + .3);
 }
+/* ---- pixel-art pass: every icon is drawn as vector art, then snapped to a 32x32 grid,
+   hard alpha, and a shared 32-colour palette (Endesga 32), so all icons match the game's pixel look ---- */
+const PIX_PAL = ['be4a2f', 'd77643', 'ead4aa', 'e4a672', 'b86f50', '733e39', '3e2731', 'a22633', 'e43b44', 'f77622', 'feae34', 'fee761', '63c74d', '3e8948', '265c42', '193c3e', '124e89', '0099db', '2ce8f5', 'ffffff', 'c0cbdc', '8b9bb4', '5a6988', '3a4466', '262b44', '181425', 'ff0044', '68386c', 'b55088', 'f6757a', 'e8b796', 'c28569']
+  .map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+const PIX_MEMO = new Map();
+function pixNearest(r, g, b) {
+  const key = (r >> 2) << 12 | (g >> 2) << 6 | (b >> 2); let c = PIX_MEMO.get(key); if (c) return c;
+  let best = 1e9; for (const p of PIX_PAL) { const dr = r - p[0], dg = g - p[1], db = b - p[2], d = dr * dr * .3 + dg * dg * .59 + db * db * .11; if (d < best) { best = d; c = p; } }
+  PIX_MEMO.set(key, c); return c;
+}
+function pixelize(src, G = 32) {
+  const s = document.createElement('canvas'); s.width = s.height = G; const sx = s.getContext('2d', { willReadFrequently: true });
+  sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = 'high'; sx.drawImage(src, 0, 0, G, G);
+  const im = sx.getImageData(0, 0, G, G), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
+    const a = d[i + 3] / 255, [r, g, b] = pixNearest(d[i] / a, d[i + 1] / a, d[i + 2] / a); d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+  }
+  sx.putImageData(im, 0, 0);
+  const out = document.createElement('canvas'); out.width = out.height = src.width; const ox = out.getContext('2d'); ox.imageSmoothingEnabled = false; ox.drawImage(s, 0, 0, src.width, src.height);
+  return out;
+}
 function iconCanvasFor(spec) {
   if (ICON.cache[spec]) return ICON.cache[spec].c;
   const [name, badge] = spec.split('|');
   const [c, x] = icCanvas();
   try {
-    if (name.startsWith('monkey:')) drawMonkeyPortrait(x, MONKEYS[+name.split(':')[1]] || MONKEYS[0]);
-    else if (name.startsWith('hero:')) drawMonkeyPortrait(x, HERO_BY_ID[name.split(':')[1]] || HEROES[0]);
-    else if (name.startsWith('cos:')) drawCosIcon(x, name.split(':')[1], name.split(':')[2]);
-    else if (name.startsWith('weapon:')) drawWeaponIcon(x, WEAPONS[+name.split(':')[1]] || WEAPONS[0]);
-    else if (name === 'monkey') drawMonkeyPortrait(x, MONKEYS[0]);
-    else (ICONS[name] || ICONS.star)(x);
-    if (badge) drawBadge(x, badge);
+    drawSpecInto(x, name); // in 3c-icons-more.js
   } catch (e) { console.warn('icon', spec, e); }
-  ICON.cache[spec] = { c, url: null }; return c;
+  // badges (UP, x2, ?) stay crisp on top of the pixel art
+  const px = pixelize(c); if (badge) { const bx = px.getContext('2d'); bx.save(); bx.scale(4, 4); bx.lineJoin = 'round'; bx.lineCap = 'round'; drawBadge(bx, badge); bx.restore(); }
+  ICON.cache[spec] = { c: px, url: null }; return px;
 }
 function glyphURL(spec) { iconCanvasFor(spec); const e = ICON.cache[spec]; if (!e.url) e.url = e.c.toDataURL(); return e.url; }

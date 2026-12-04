@@ -40,13 +40,24 @@ function refreshTip() { if (!TIP.target) return; if (!document.body.contains(TIP
 function initTips() {
   document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && el !== TIP.target) showTip(el); else if (!el && TIP.target) hideTip(); });
   // touch: long-press shows the tooltip (and swallows the tap so you don't cast by accident)
+  // a press that turns into a drag/scroll is cancelled by the browser (no click follows), so the
+  // "swallow the next click" flag must never outlive its own gesture, or the next real tap gets eaten
   document.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest('[data-tip]'); clearTimeout(TIP.lp);
+    TIP.suppressClick = false; clearTimeout(TIP.lp);
+    if (e.pointerType === 'mouse') return; const el = e.target.closest && e.target.closest('[data-tip]');
     if (!el) { hideTip(); return; }
+    TIP.x0 = e.clientX; TIP.y0 = e.clientY;
     TIP.lp = setTimeout(() => { showTip(el); TIP.suppressClick = true; }, 420);
   }, true);
-  document.addEventListener('pointerup', () => { clearTimeout(TIP.lp); if (TIP.suppressClick) setTimeout(hideTip, 1800); }, true);
+  document.addEventListener('pointermove', e => { if (TIP.lp && Math.hypot(e.clientX - TIP.x0, e.clientY - TIP.y0) > 10) { clearTimeout(TIP.lp); TIP.lp = 0; } }, true);
+  const endPress = () => { clearTimeout(TIP.lp); TIP.lp = 0; if (TIP.suppressClick) { setTimeout(hideTip, 1800); setTimeout(() => { TIP.suppressClick = false; }, 400); } };
+  document.addEventListener('pointerup', endPress, true);
+  document.addEventListener('pointercancel', () => { endPress(); TIP.suppressClick = false; }, true);
   document.addEventListener('click', e => { if (TIP.suppressClick) { TIP.suppressClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  // nothing in the UI is meant to be dragged: no ghost images, no text selection, no long-press callout
+  document.addEventListener('dragstart', e => e.preventDefault(), true);
+  document.addEventListener('selectstart', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); }, true);
   setInterval(refreshTip, 250);
 }
 

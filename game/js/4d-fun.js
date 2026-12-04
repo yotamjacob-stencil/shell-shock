@@ -329,15 +329,25 @@ function updateConvo(dt) {
 
 /* =================== FLY-BYS & MONKEY ANTICS =================== */
 const FLY_KINDS = ['birds', 'birds', 'plane', 'balloon', 'ufo'];
+/* lowest edge of the top HUD (dust box, buffs, layer bar, event bar) in game pixels, so fly-bys never hide behind it */
+let HUD_B = 0, HUD_T = -1;
+function hudBottom() {
+  const now = performance.now(); if (now - HUD_T < 400) return HUD_B; HUD_T = now;
+  const fx = GAME.fx && GAME.fx.getBoundingClientRect(); if (!fx || !GAME.scale) return HUD_B = GAME.H * .12;
+  let b = 0; for (const id of ['hudL', 'layerBox', 'eventBar']) { const el = document.getElementById(id); if (!el || !el.offsetParent) continue; const r = el.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); }
+  return HUD_B = Math.max(0, (b - fx.top) / GAME.scale);
+}
+const FLY_HALF = { birds: 5, plane: 5, balloon: 19, ufo: 7 }; // how far each sprite reaches above its y, incl. bobbing
 function startFlyby() {
   const tod = BG.tod; let k = pick(FLY_KINDS);
   if (k === 'ufo' && tod !== 'night') k = 'birds'; if (k === 'birds' && tod === 'night') k = Math.random() < .5 ? 'ufo' : 'plane';
-  const dir = Math.random() < .5 ? 1 : -1, y = rand(GAME.H * .06, Math.max(GAME.H * .08, EGG.cy - EGG.B - 18));
+  const dir = Math.random() < .5 ? 1 : -1, lo = hudBottom() + FLY_HALF[k] + 4, y = rand(lo, Math.max(lo + 6, EGG.cy - EGG.B - 18));
   FLYBYS.push({ k, dir, x: dir > 0 ? -24 : GAME.W + 24, y, by: y, t: 0, sp: { birds: 26, plane: 34, balloon: 9, ufo: 40 }[k] * (GAME.W / 300 * .5 + .5), n: randi(3, 6), ph: rand(0, TAU), msg: pick(['GO MONKEYS!', 'CRACK IT!', 'EGG-CELLENT!', 'I ♥ BONK']) });
 }
 function updateFlybys(dt) {
   for (let i = FLYBYS.length - 1; i >= 0; i--) {
     const f = FLYBYS[i]; f.t += dt; f.x += f.dir * f.sp * dt;
+    f.by = Math.max(f.by, hudBottom() + FLY_HALF[f.k] + 4); // buffs row can grow the HUD mid-flight
     f.y = f.by + (f.k === 'balloon' ? Math.sin(f.t * .8) * 4 : f.k === 'ufo' ? Math.sin(f.t * 3) * 3 : Math.sin(f.t * 2 + f.ph) * 2);
     if (f.k === 'ufo' && !f.paused && Math.abs(f.x - GAME.W / 2) < 30 && f.t > 1) { f.paused = 1; f.sp *= .15; setTimeout(() => { f.sp /= .15; }, 1800); }
     if (f.x < -40 || f.x > GAME.W + 40) FLYBYS.splice(i, 1);
